@@ -1,117 +1,79 @@
 import {
+  BgColorsOutlined,
+  DownOutlined,
   LogoutOutlined,
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
-  MoonOutlined,
-  SunOutlined,
+  MenuOutlined,
+  SearchOutlined,
+  SettingOutlined,
 } from '@ant-design/icons';
-import { Avatar, Button, Dropdown, Layout, Space, Switch, Typography } from 'antd';
-import type { MenuProps } from 'antd';
 import { useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { Avatar, Breadcrumb, Button, Dropdown, Layout, Space, Typography } from 'antd';
 import { useAuthStore } from '@/features/auth/store/authStore';
-import { ThemeMode, useUIStore } from '@/shared/state/uiStore';
-import NotificationBell from '@/components/NotificationBell';
+import { type DensityMode, type ThemeMode, useUIStore } from '@/shared/state/uiStore';
+import styles from './Header.module.css';
 
-const Header = () => {
+const titles: Record<string, string> = {
+  dashboard: 'Command center', sales: 'Sales', manufacturing: 'Manufacturing',
+  inventory: 'Inventory', procurement: 'Procurement', quality: 'Quality',
+  finance: 'Finance', crm: 'CRM', maintenance: 'Maintenance', hr: 'People',
+};
+
+export default function Header({ onOpenMobile }: { onOpenMobile: () => void }) {
   const location = useLocation();
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const signOut = useAuthStore((state) => state.signOut);
-  const isCollapsed = useUIStore((state) => state.isSidebarCollapsed);
-  const toggleSidebar = useUIStore((state) => state.toggleSidebar);
   const theme = useUIStore((state) => state.theme);
+  const density = useUIStore((state) => state.density);
   const setTheme = useUIStore((state) => state.setTheme);
-
-  const pageTitle = useMemo(() => {
-    const segments = location.pathname.split('/').filter(Boolean);
-    if (segments.length === 0) return 'Dashboard';
-    return segments.map((segment) => segment.replace(/-/g, ' ')).join(' / ');
-  }, [location.pathname]);
-
-  const handleThemeChange = (checked: boolean) => {
-    const newTheme: ThemeMode = checked ? 'dark' : 'light';
-    setTheme(newTheme);
-  };
-
-  const menuItems = useMemo<MenuProps['items']>(
-    () => [
-      {
-        key: 'logout',
-        label: 'Sign out',
-        icon: <LogoutOutlined />,
-        onClick: () => {
-          signOut();
-          navigate('/login', { replace: true });
-        },
-      },
-    ],
-    [navigate, signOut]
+  const setDensity = useUIStore((state) => state.setDensity);
+  const segments = location.pathname.split('/').filter(Boolean);
+  const title = titles[segments[0] ?? 'dashboard'] ?? 'Workspace';
+  const crumbs = useMemo(
+    () => [{ title: 'MTO360' }, ...segments.map((segment) => ({ title: segment.replaceAll('-', ' ') }))],
+    [segments],
   );
+  const logout = async () => { await signOut(); navigate('/login', { replace: true }); };
 
-  const initials = user?.username?.[0]?.toUpperCase() ?? 'U';
+  const settingsItems = [
+    { type: 'group' as const, label: 'Theme', children: (['light', 'dark', 'system'] as ThemeMode[]).map((mode) => ({ key: `theme:${mode}`, label: `${theme === mode ? '✓ ' : ''}${mode[0].toUpperCase()}${mode.slice(1)}` })) },
+    { type: 'group' as const, label: 'Density', children: (['compact', 'comfortable'] as DensityMode[]).map((mode) => ({ key: `density:${mode}`, label: `${density === mode ? '✓ ' : ''}${mode[0].toUpperCase()}${mode.slice(1)}` })) },
+  ];
 
   return (
-    <Layout.Header
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        background: '#fff',
-        padding: '0 24px',
-        boxShadow: '0 1px 4px rgba(0,0,0,0.08)',
-        height: '64px',
-        lineHeight: '64px',
-        position: 'sticky',
-        top: 0,
-        zIndex: 10,
-      }}
-    >
-      <Space size="large" align="center">
-        <Button
-          type="text"
-          icon={isCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-          onClick={toggleSidebar}
-          style={{ fontSize: '18px' }}
-        />
-        <div style={{ display: 'flex', flexDirection: 'column', lineHeight: '1.4' }}>
-          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-            MTO360
-          </Typography.Text>
-          <Typography.Title level={4} style={{ margin: 0, textTransform: 'capitalize' }}>
-            {pageTitle}
-          </Typography.Title>
-        </div>
-      </Space>
-      <Space size="large" align="center">
-        <Space size="small" align="center">
-          <SunOutlined style={{ color: theme === 'light' ? '#faad14' : undefined }} />
-          <Switch
-            checkedChildren={<MoonOutlined />}
-            unCheckedChildren={<SunOutlined />}
-            checked={theme === 'dark'}
-            onChange={handleThemeChange}
-          />
-          <MoonOutlined style={{ color: theme === 'dark' ? '#722ed1' : undefined }} />
-        </Space>
-        <NotificationBell />
-        <Dropdown menu={{ items: menuItems }} trigger={['click']}>
-          <Space align="center" style={{ cursor: 'pointer' }}>
-            <Avatar style={{ backgroundColor: '#1677ff' }}>{initials}</Avatar>
-            <div style={{ lineHeight: '1.4' }}>
-              <Typography.Text strong style={{ display: 'block' }}>
-                {user?.username ?? 'User'}
-              </Typography.Text>
-              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                {user?.email ?? 'user@example.com'}
-              </Typography.Text>
-            </div>
+    <Layout.Header className={styles.header}>
+      <Button className={styles.mobileMenu} type="text" icon={<MenuOutlined />} onClick={onOpenMobile} aria-label="Open navigation" />
+      <div className={styles.heading}>
+        <Breadcrumb className={styles.breadcrumb} items={crumbs} />
+        <Typography.Title level={4} ellipsis className={styles.title}>{title}</Typography.Title>
+      </div>
+      <Button className={styles.search} icon={<SearchOutlined />}>Search or jump to… <kbd>⌘K</kbd></Button>
+      <Dropdown
+        menu={{
+          items: settingsItems,
+          onClick: ({ key }) => {
+            const [kind, value] = key.split(':');
+            if (kind === 'theme') setTheme(value as ThemeMode);
+            if (kind === 'density') setDensity(value as DensityMode);
+          },
+        }}
+        trigger={['click']}
+      >
+        <Button type="text" icon={theme === 'system' ? <SettingOutlined /> : <BgColorsOutlined />} aria-label="Appearance settings" />
+      </Dropdown>
+      <Dropdown
+        trigger={['click']}
+        menu={{ items: [{ key: 'logout', icon: <LogoutOutlined />, label: 'Sign out', onClick: () => void logout() }] }}
+      >
+        <Button type="text" className={styles.account}>
+          <Space size={8}>
+            <Avatar size={32}>{user?.username?.slice(0, 2).toUpperCase() ?? 'U'}</Avatar>
+            <span className={styles.accountCopy}><strong>{user?.username ?? 'User'}</strong><small>{user?.roles?.[0] ?? 'Team member'}</small></span>
+            <DownOutlined className={styles.chevron} />
           </Space>
-        </Dropdown>
-      </Space>
+        </Button>
+      </Dropdown>
     </Layout.Header>
   );
-};
-
-export default Header;
-
+}

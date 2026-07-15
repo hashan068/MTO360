@@ -99,6 +99,14 @@ class TestRFQToSalesOrderWorkflow:
         updated_rfq = response.json()
         assert updated_rfq["status"] == "completed"
         
+        # Send quotation first
+        response = await client.put(
+            f"/api/sales/quotations/{quotation_id}/status",
+            json={"status": "quotation_sent"},
+            headers=auth_headers
+        )
+        assert response.status_code == 200
+
         # Step 4: Update quotation status to accepted
         response = await client.put(
             f"/api/sales/quotations/{quotation_id}/status",
@@ -197,6 +205,14 @@ class TestDirectQuotationWorkflow:
         assert quotation.get("rfq_id") is None
         assert len(quotation["quotation_items"]) == 2
         
+        # Send quotation first
+        response = await client.put(
+            f"/api/sales/quotations/{quotation_id}/status",
+            json={"status": "quotation_sent"},
+            headers=auth_headers
+        )
+        assert response.status_code == 200
+
         # Step 3: Update quotation status to accepted
         response = await client.put(
             f"/api/sales/quotations/{quotation_id}/status",
@@ -375,7 +391,7 @@ class TestStatusTransitions:
         sales_order_id = response.json()["id"]
         
         # Test status transitions
-        statuses = ["confirmed", "processing", "in_production", "ready_for_delivery", "delivered"]
+        statuses = ["confirmed", "processing", "in_production", "ready_to_ship", "delivered"]
         
         for status in statuses:
             response = await client.put(

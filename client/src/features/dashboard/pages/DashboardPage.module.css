@@ -1,0 +1,4 @@
+.page { width: 100%; }
+.order { cursor: pointer; }
+.order:hover, .order:focus-visible { background: var(--ant-color-fill-quaternary); }
+.pulse { height: auto; min-height: 84px; justify-content: flex-start; padding: 16px; text-align: left; }

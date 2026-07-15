@@ -183,8 +183,10 @@ export type SalesOrderStatus =
   | 'pending'
   | 'confirmed'
   | 'processing'
+  | 'production_scheduled'
   | 'in_production'
-  | 'ready_for_delivery'
+  | 'production_delayed'
+  | 'ready_to_ship'
   | 'cancelled'
   | 'delivered';
 

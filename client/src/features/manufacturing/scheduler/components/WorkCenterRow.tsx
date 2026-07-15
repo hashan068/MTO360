@@ -13,6 +13,7 @@ interface WorkCenterRowProps {
   workCenter: WorkCenter;
   operations: ManufacturingOrderOperation[];
   timelineConfig: TimelineConfig;
+  timelineWidth: number;
   rowHeight: number;
   onReschedule?: (operationId: number, newStart: string) => void;
   onOperationClick?: (operation: ManufacturingOrderOperation) => void;
@@ -22,6 +23,7 @@ export const WorkCenterRow: React.FC<WorkCenterRowProps> = ({
   workCenter,
   operations,
   timelineConfig,
+  timelineWidth,
   rowHeight,
   onReschedule,
   onOperationClick,
@@ -57,10 +59,10 @@ export const WorkCenterRow: React.FC<WorkCenterRowProps> = ({
   const operationCount = operations.length;
 
   return (
-    <div className="flex border-b border-gray-200 hover:bg-gray-50 transition-colors">
+    <div className="relative z-10 flex border-b border-border transition-colors hover:bg-muted/35">
       {/* Work Center Info */}
       <div
-        className="w-48 flex-shrink-0 p-2 border-r border-gray-200 flex flex-col justify-center"
+        className="bg-card sticky left-0 z-20 flex w-48 flex-shrink-0 flex-col justify-center border-r border-border p-2"
         style={{ height: `${rowHeight}px` }}
       >
         <div className="font-medium text-sm truncate" title={workCenter.name}>
@@ -74,8 +76,8 @@ export const WorkCenterRow: React.FC<WorkCenterRowProps> = ({
 
       {/* Timeline (Drop Zone) */}
       <div
-        className={`flex-1 relative ${isDraggingOver ? 'bg-blue-50' : ''}`}
-        style={{ height: `${rowHeight}px` }}
+        className={`relative flex-none ${isDraggingOver ? 'bg-info/10' : ''}`}
+        style={{ height: `${rowHeight}px`, width: `${timelineWidth}px` }}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         onDragEnter={() => setIsDraggingOver(true)}

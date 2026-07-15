@@ -9,6 +9,7 @@ from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
+from app.config.migrations import skip_incremental_migration
 from sqlalchemy.dialects import sqlite
 
 
@@ -20,6 +21,8 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
+    if skip_incremental_migration(op.get_bind()):
+        return
     # Create work_centers table
     op.create_table(
         'work_centers',

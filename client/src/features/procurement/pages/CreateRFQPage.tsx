@@ -20,7 +20,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { rfqApi } from '../api/procurementApi';
-import axios from 'axios';
+import api from '@/shared/api/client';
 
 const { TextArea } = Input;
 
@@ -40,9 +40,7 @@ const CreateRFQPage = () => {
   const { data: components = [] } = useQuery({
     queryKey: ['components'],
     queryFn: async () => {
-      const { data } = await axios.get('/api/v1/components', {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-      });
+      const { data } = await api.get('/api/v1/components');
       return data;
     },
   });
@@ -51,9 +49,7 @@ const CreateRFQPage = () => {
   const { data: suppliers = [] } = useQuery<Supplier[]>({
     queryKey: ['suppliers'],
     queryFn: async () => {
-      const { data } = await axios.get<Supplier[]>('/api/v1/suppliers', {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-      });
+      const { data } = await api.get<Supplier[]>('/api/v1/suppliers');
       return data;
     },
   });

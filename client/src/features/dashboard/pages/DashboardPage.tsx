@@ -1,222 +1,105 @@
-import { useMemo } from 'react';
-import { ArrowUpOutlined, ThunderboltOutlined } from '@ant-design/icons';
-import { Card, Col, Progress, Row, Statistic, Table, Typography } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
-import { componentsApi, purchaseOrdersApi, purchaseRequisitionsApi } from '@/features/inventory/api';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Alert, Button, Card, Col, Empty, Flex, List, Row, Space, Statistic, Typography } from 'antd';
+import {
+  ArrowRightOutlined,
+  CheckCircleOutlined,
+  ContainerOutlined,
+  DashboardOutlined,
+  ShoppingCartOutlined,
+  SyncOutlined,
+  WarningOutlined,
+  BuildOutlined,
+} from '@ant-design/icons';
 import { salesOrdersApi } from '@/features/sales/api';
 import { manufacturingOrdersApi } from '@/features/manufacturing/api';
-import type { Component, PurchaseOrder, PurchaseRequisition } from '@/features/inventory/types';
-import type { SalesOrder } from '@/features/sales/types';
-import type { ManufacturingOrder } from '@/features/manufacturing/types';
+import { componentsApi, purchaseRequisitionsApi } from '@/features/inventory/api';
 import { useAuthStore } from '@/features/auth/store/authStore';
-import { formatCurrency } from '@/shared/utils/format';
+import { MetricCard } from '@/shared/components/MetricCard';
+import { PageHeader } from '@/shared/components/PageHeader';
+import { StatusBadge } from '@/shared/components/StatusBadge';
+import { formatDate } from '@/shared/lib/utils';
+import styles from './DashboardPage.module.css';
 
-const DashboardPage = () => {
-  const isAuthenticated = useAuthStore((state) => Boolean(state.accessToken));
+type Persona = 'Executive' | 'Sales' | 'Planner' | 'Operator' | 'Quality';
+
+export default function DashboardPage() {
   const navigate = useNavigate();
-
-  const { data: components = [] } = useQuery<Component[]>({
-    queryKey: ['inventory', 'components', 'summary'],
-    queryFn: () => componentsApi.list({ limit: 20 }),
-    enabled: isAuthenticated,
-  });
-
-  const { data: purchaseRequisitions = [] } = useQuery<PurchaseRequisition[]>({
-    queryKey: ['inventory', 'purchase-requisitions', 'summary'],
-    queryFn: () => purchaseRequisitionsApi.list({ limit: 20 }),
-    enabled: isAuthenticated,
-  });
-
-  const { data: purchaseOrders = [] } = useQuery<PurchaseOrder[]>({
-    queryKey: ['inventory', 'purchase-orders', 'summary'],
-    queryFn: () => purchaseOrdersApi.list({ limit: 20 }),
-    enabled: isAuthenticated,
-  });
-
-  const { data: salesOrders = [] } = useQuery<SalesOrder[]>({
-    queryKey: ['sales', 'orders', 'summary'],
-    queryFn: () => salesOrdersApi.list({ limit: 20 }),
-    enabled: isAuthenticated,
-  });
-
-  const { data: manufacturingOrders = [] } = useQuery<ManufacturingOrder[]>({
-    queryKey: ['manufacturing', 'orders', 'summary'],
-    queryFn: () => manufacturingOrdersApi.list({ limit: 20 }),
-    enabled: isAuthenticated,
-  });
-
-  const inventoryStats = useMemo(() => {
-    const totalStock = components.reduce((sum, component) => sum + component.quantity, 0);
-    const lowStockCount = components.filter((component) => component.quantity <= component.reorder_level).length;
-    return { totalStock, lowStockCount };
-  }, [components]);
-
-  const salesStats = useMemo(() => {
-    const totalOrders = salesOrders.length;
-    const fulfilled = salesOrders.filter((order) => order.status === 'delivered').length;
-    const fulfillmentRate = totalOrders === 0 ? 0 : Math.round((fulfilled / totalOrders) * 100);
-    return { totalOrders, fulfilled, fulfillmentRate };
-  }, [salesOrders]);
-
-  const manufacturingStats = useMemo(() => {
-    const total = manufacturingOrders.length;
-    const inProgress = manufacturingOrders.filter((order) => order.status === 'IN_PROGRESS').length;
-    return { total, inProgress };
-  }, [manufacturingOrders]);
-
-  const requisitionStats = useMemo(() => {
-    const pending = purchaseRequisitions.filter((pr) => pr.status === 'PENDING').length;
-    const approved = purchaseRequisitions.filter((pr) => pr.status === 'APPROVED').length;
-    return { pending, approved };
-  }, [purchaseRequisitions]);
-
-  const topComponentsColumns: ColumnsType<Component> = [
-    { title: 'Component', dataIndex: 'name', key: 'name' },
-    { title: 'Quantity', dataIndex: 'quantity', key: 'quantity' },
-    { title: 'Reorder Level', dataIndex: 'reorder_level', key: 'reorder_level' },
-    { title: 'Unit', dataIndex: 'unit_of_measure', key: 'unit_of_measure' },
-  ];
-
-  const recentOrdersColumns: ColumnsType<SalesOrder> = [
-    { title: 'Order #', dataIndex: 'id', key: 'id' },
-    { title: 'Customer', dataIndex: 'customer_name', key: 'customer_name' },
-    { title: 'Total', dataIndex: 'total_amount', key: 'total_amount', render: (value) => formatCurrency(value) },
-    { title: 'Status', dataIndex: 'status', key: 'status' },
-  ];
+  const [searchParams] = useSearchParams();
+  const user = useAuthStore((state) => state.user);
+  const permissions = user?.permissions ?? [];
+  const can = (prefix: string) => Boolean(user?.is_superuser || permissions.includes('*') || permissions.some((code) => code.startsWith(prefix)));
+  const roles = (user?.roles ?? []).join(' ').toLowerCase();
+  const persona: Persona = roles.includes('quality') ? 'Quality' : roles.includes('operator') ? 'Operator' : roles.includes('planner') || roles.includes('production') ? 'Planner' : roles.includes('sales') ? 'Sales' : 'Executive';
+  const sales = useQuery({ queryKey: ['dashboard', 'sales'], queryFn: () => salesOrdersApi.list({ limit: 12 }), enabled: can('sales.') });
+  const manufacturing = useQuery({ queryKey: ['dashboard', 'manufacturing'], queryFn: () => manufacturingOrdersApi.list({ limit: 12 }), enabled: can('mfg.') });
+  const components = useQuery({ queryKey: ['dashboard', 'components'], queryFn: () => componentsApi.list({ limit: 30 }), enabled: can('inv.') });
+  const requisitions = useQuery({ queryKey: ['dashboard', 'requisitions'], queryFn: () => purchaseRequisitionsApi.list({ limit: 20 }), enabled: can('inv.') || can('proc.') });
+  const orders = sales.data ?? [];
+  const mos = manufacturing.data ?? [];
+  const stock = components.data ?? [];
+  const prs = requisitions.data ?? [];
+  const metrics = {
+    activeOrders: orders.filter((item) => !['delivered', 'cancelled'].includes(item.status)).length,
+    delayedOrders: orders.filter((item) => item.status === 'production_delayed').length,
+    production: mos.filter((item) => String(item.status).toLowerCase().includes('progress') || String(item.status).toLowerCase().includes('production')).length,
+    shortages: stock.filter((item) => item.quantity <= item.reorder_level).length,
+    pendingPrs: prs.filter((item) => String(item.status).toLowerCase() === 'pending').length,
+  };
+  const focus = {
+    Executive: { title: 'Cross-module exceptions', description: 'Revenue commitments at risk, material shortages, and active production.', items: orders.filter((order) => ['production_delayed', 'processing'].includes(order.status)).slice(0, 5) },
+    Sales: { title: 'Customer commitments', description: 'Orders needing commercial follow-up or production visibility.', items: orders.filter((order) => !['delivered', 'cancelled'].includes(order.status)).slice(0, 5) },
+    Planner: { title: 'Planning queue', description: 'Confirmed orders awaiting a clean production handoff.', items: orders.filter((order) => ['confirmed', 'processing', 'production_delayed'].includes(order.status)).slice(0, 5) },
+    Operator: { title: 'Current operations', description: 'Manufacturing work in progress and ready for execution.', items: orders.filter((order) => ['production_scheduled', 'in_production'].includes(order.status)).slice(0, 5) },
+    Quality: { title: 'Quality watchlist', description: 'Orders in production where inspection traceability matters most.', items: orders.filter((order) => ['in_production', 'production_delayed', 'ready_to_ship'].includes(order.status)).slice(0, 5) },
+  }[persona];
+  const journey = searchParams.get('journey') === 'mto';
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      <div>
-        <Typography.Title level={2} style={{ margin: 0, marginBottom: '8px' }}>
-          Executive Dashboard
-        </Typography.Title>
-        <Typography.Text type="secondary">
-          Overview of key metrics and recent activity
-        </Typography.Text>
-      </div>
+    <Space direction="vertical" size="large" className={styles.page}>
+      <PageHeader
+        eyebrow={`${persona} view`}
+        title={`Good day, ${user?.username ?? 'team'}`}
+        description="Here is what needs attention across the make-to-order lifecycle."
+        actions={journey ? <Button icon={<DashboardOutlined />} onClick={() => navigate('/sales/rfqs')}>Start guided MTO journey</Button> : undefined}
+      />
+      {journey && <Alert showIcon type="info" message="Guided MTO journey is active" description="Begin with the seeded RFQ, convert it to a quotation, release the sales order, then follow production and quality evidence in the Order Workspace." />}
       <Row gutter={[16, 16]}>
-        <Col xs={24} md={12} lg={6}>
-          <Card>
-            <Statistic
-              title="Total Inventory Stock"
-              value={inventoryStats.totalStock}
-              suffix="units"
-              valueStyle={{ color: '#1677ff' }}
-            />
-            <Typography.Text type="secondary">
-              {inventoryStats.lowStockCount} items near reorder level
-            </Typography.Text>
-          </Card>
-        </Col>
-        <Col xs={24} md={12} lg={6}>
-          <Card>
-            <Statistic
-              title="Sales Orders"
-              value={salesStats.totalOrders}
-              prefix={<ArrowUpOutlined />}
-              suffix="MTD"
-            />
-            <Progress
-              percent={salesStats.fulfillmentRate}
-              size="small"
-              strokeColor="#52c41a"
-              format={(value) => `${value}% fulfilled`}
+        <Col xs={24} sm={12} xl={6}><MetricCard label="Active sales orders" value={metrics.activeOrders} hint="customer commitments" icon={ShoppingCartOutlined} /></Col>
+        <Col xs={24} sm={12} xl={6}><MetricCard label="In production" value={metrics.production} hint="manufacturing orders" icon={BuildOutlined} accent="success" /></Col>
+        <Col xs={24} sm={12} xl={6}><MetricCard label="Material shortages" value={metrics.shortages} hint="at or below reorder point" icon={ContainerOutlined} accent={metrics.shortages ? 'warning' : 'success'} /></Col>
+        <Col xs={24} sm={12} xl={6}><MetricCard label="Orders at risk" value={metrics.delayedOrders} hint="production delayed" icon={WarningOutlined} accent={metrics.delayedOrders ? 'destructive' : 'success'} /></Col>
+      </Row>
+      <Row gutter={[20, 20]}>
+        <Col xs={24} xl={16}>
+          <Card title={focus.title} extra={<Button type="link" onClick={() => navigate('/sales/orders')}>View all <ArrowRightOutlined /></Button>}>
+            <Typography.Paragraph type="secondary">{focus.description}</Typography.Paragraph>
+            <List
+              dataSource={focus.items}
+              locale={{ emptyText: <Empty image={<CheckCircleOutlined />} description="Queue is clear — no matching order exceptions." /> }}
+              renderItem={(order) => (
+                <List.Item className={styles.order} onClick={() => navigate(`/sales/orders/${order.id}`)} tabIndex={0} role="button" onKeyDown={(event) => event.key === 'Enter' && navigate(`/sales/orders/${order.id}`)}>
+                  <List.Item.Meta title={`SO-${String(order.id).padStart(5, '0')} · ${order.customer_name || `Customer ${order.customer_id}`}`} description={`Due ${formatDate(order.delivery_date)}`} />
+                  <StatusBadge status={order.status} />
+                  <ArrowRightOutlined />
+                </List.Item>
+              )}
             />
           </Card>
         </Col>
-        <Col xs={24} md={12} lg={6}>
-          <Card>
-            <Statistic
-              title="Manufacturing Orders"
-              value={manufacturingStats.total}
-              prefix={<ThunderboltOutlined />}
-            />
-            <Typography.Text type="secondary">
-              {manufacturingStats.inProgress} currently in production
-            </Typography.Text>
-          </Card>
-        </Col>
-        <Col xs={24} md={12} lg={6}>
-          <Card>
-            <Statistic title="Pending Requisitions" value={requisitionStats.pending} suffix="open" />
-            <Typography.Text type="secondary">
-              {requisitionStats.approved} approved in the last cycle
-            </Typography.Text>
+        <Col xs={24} xl={8}>
+          <Card title="Operational pulse">
+            <Space direction="vertical" className={styles.page}>
+              <Button block className={styles.pulse} icon={<ContainerOutlined />} onClick={() => navigate('/inventory/components')}>
+                <Flex vertical align="flex-start"><Statistic value={metrics.shortages} /><Typography.Text type="secondary">Low-stock components</Typography.Text></Flex>
+              </Button>
+              <Button block className={styles.pulse} icon={<SyncOutlined />} onClick={() => navigate('/inventory/purchase-requisitions')}>
+                <Flex vertical align="flex-start"><Statistic value={metrics.pendingPrs} /><Typography.Text type="secondary">Pending requisitions</Typography.Text></Flex>
+              </Button>
+            </Space>
           </Card>
         </Col>
       </Row>
-
-      <Row gutter={[16, 16]}>
-        <Col xs={24} lg={12}>
-          <Card
-            title="Low Stock Components"
-            extra={
-              <Typography.Link onClick={() => navigate('/inventory/components')}>
-                View all
-              </Typography.Link>
-            }
-          >
-            <Table<Component>
-              rowKey="id"
-              size="small"
-              pagination={false}
-              columns={topComponentsColumns}
-              dataSource={components.filter((component) => component.quantity <= component.reorder_level)}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} lg={12}>
-          <Card
-            title="Recent Sales Orders"
-            extra={
-              <Typography.Link onClick={() => navigate('/sales/orders')}>
-                View all
-              </Typography.Link>
-            }
-          >
-            <Table<SalesOrder>
-              rowKey="id"
-              size="small"
-              pagination={false}
-              columns={recentOrdersColumns}
-              dataSource={salesOrders.slice(0, 5) || []}
-            />
-          </Card>
-        </Col>
-      </Row>
-
-      <Row gutter={[16, 16]}>
-        <Col xs={24} lg={12}>
-          <Card title="Purchase Orders">
-            <Table<PurchaseOrder>
-              rowKey="id"
-              size="small"
-              pagination={false}
-              columns={[
-                { title: 'PO #', dataIndex: 'id', key: 'id' },
-                { title: 'Status', dataIndex: 'status', key: 'status' },
-                { title: 'Supplier', dataIndex: ['purchase_requisition', 'supplier_name'], key: 'supplier' },
-                { title: 'Total', dataIndex: 'total_price', key: 'total_price', render: (value) => formatCurrency(value) },
-              ]}
-              dataSource={purchaseOrders.slice(0, 5) || []}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} lg={12}>
-          <Card title="Manufacturing Throughput">
-            <Typography.Paragraph type="secondary">
-              Track the progress of manufacturing orders against targets.
-            </Typography.Paragraph>
-            <Progress percent={Math.min(100, manufacturingStats.inProgress * 10)} status="active" />
-          </Card>
-        </Col>
-      </Row>
-    </div>
+    </Space>
   );
-};
-
-export default DashboardPage;
-
-
+}

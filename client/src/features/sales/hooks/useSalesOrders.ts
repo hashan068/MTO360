@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient, type UseQueryOptions } from '@tanstack/react-query';
-import { App as AntdApp } from 'antd';
+import { App as UIApp } from 'antd';
 import type { AxiosError } from 'axios';
 import { salesOrdersApi } from '@/features/sales/api';
 import type {
@@ -63,7 +63,7 @@ export const useSalesOrder = (
  */
 export const useCreateSalesOrder = () => {
   const queryClient = useQueryClient();
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
 
   return useMutation<SalesOrder, AxiosError, SalesOrderCreatePayload>({
     mutationFn: (payload) => salesOrdersApi.create(payload),
@@ -83,7 +83,7 @@ export const useCreateSalesOrder = () => {
  */
 export const useUpdateSalesOrder = () => {
   const queryClient = useQueryClient();
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
 
   return useMutation<SalesOrder, AxiosError, { id: number; payload: SalesOrderUpdatePayload }>({
     mutationFn: ({ id, payload }) => salesOrdersApi.update(id, payload),
@@ -104,7 +104,7 @@ export const useUpdateSalesOrder = () => {
  */
 export const useUpdateSalesOrderStatus = () => {
   const queryClient = useQueryClient();
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
 
   return useMutation<
     SalesOrder,
@@ -152,7 +152,7 @@ export const useUpdateSalesOrderStatus = () => {
  */
 export const useDeleteSalesOrder = () => {
   const queryClient = useQueryClient();
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
 
   return useMutation<void, AxiosError, number>({
     mutationFn: (id) => salesOrdersApi.remove(id),

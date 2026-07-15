@@ -2,7 +2,7 @@
 Cost Analysis Service - Price history, spend analysis, budget tracking
 """
 from typing import List, Optional, Dict
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_, or_, desc, extract
@@ -364,7 +364,7 @@ class CostAnalysisService:
         
         if existing:
             existing.budgeted_amount = budgeted_amount
-            existing.updated_at = datetime.utcnow()
+            existing.updated_at = datetime.now(UTC)
             await self.db.commit()
             await self.db.refresh(existing)
             return existing
@@ -412,7 +412,7 @@ class CostAnalysisService:
             budget.actual_spend = actual_spend
             budget.variance = budget.budgeted_amount - actual_spend
             budget.variance_pct = (budget.variance / budget.budgeted_amount * 100) if budget.budgeted_amount > 0 else Decimal("0")
-            budget.updated_at = datetime.utcnow()
+            budget.updated_at = datetime.now(UTC)
         
         await self.db.commit()
         

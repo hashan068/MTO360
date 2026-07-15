@@ -1,6 +1,6 @@
 import { MailOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import {
-  App as AntdApp,
+  App as UIApp,
   Button,
   Card,
   Input,
@@ -9,7 +9,7 @@ import {
   Table,
   Typography,
 } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType as ColumnsType } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { useState } from 'react';
@@ -23,7 +23,7 @@ import { formatCurrency } from '@/shared/utils/format';
 import { StatusBadge } from '@/features/sales/components/StatusBadge';
 
 const QuotationsPage = () => {
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<QuotationStatus | undefined>(undefined);

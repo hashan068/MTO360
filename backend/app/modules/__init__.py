@@ -51,6 +51,8 @@ register_module("manufacturing", "app.modules.manufacturing.api.router", "router
 register_module("quality", "app.modules.quality.api", "quality_router")
 register_module("notifications", "app.modules.notifications.api.router", "router")
 register_module("procurement", "app.modules.procurement.api.router", "router")
+register_module("platform", "app.modules.platform.api", "router")
+register_module("finance", "app.modules.finance.api", "router")
 
 # Material availability router (additional inventory module route)
 try:

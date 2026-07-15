@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient, type UseQueryOptions } from '@tanstack/react-query';
-import { App as AntdApp } from 'antd';
+import { App as UIApp } from 'antd';
 import type { AxiosError } from 'axios';
 import { rfqsApi } from '@/features/sales/api';
 import type {
@@ -70,7 +70,7 @@ export const useRfqQuotations = (rfqId: number) => {
  */
 export const useCreateRfq = () => {
   const queryClient = useQueryClient();
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
 
   return useMutation<RFQ, AxiosError, RFQCreatePayload>({
     mutationFn: (payload) => rfqsApi.create(payload),
@@ -90,7 +90,7 @@ export const useCreateRfq = () => {
  */
 export const useUpdateRfq = () => {
   const queryClient = useQueryClient();
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
 
   return useMutation<RFQ, AxiosError, { id: number; payload: RFQUpdatePayload }>({
     mutationFn: ({ id, payload }) => rfqsApi.update(id, payload),
@@ -111,7 +111,7 @@ export const useUpdateRfq = () => {
  */
 export const useDeleteRfq = () => {
   const queryClient = useQueryClient();
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
 
   return useMutation<void, AxiosError, number>({
     mutationFn: (id) => rfqsApi.remove(id),
@@ -131,7 +131,7 @@ export const useDeleteRfq = () => {
  */
 export const useConvertRfqToQuotation = () => {
   const queryClient = useQueryClient();
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
 
   return useMutation<Quotation, AxiosError, { rfqId: number; payload: ConvertRFQToQuotationRequest }>({
     mutationFn: ({ rfqId, payload }) => rfqsApi.convertToQuotation(rfqId, payload),

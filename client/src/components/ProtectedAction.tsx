@@ -1,6 +1,7 @@
 import React, { ReactNode } from 'react';
 import { usePermissions } from '../hooks/usePermissions';
-import { Lock } from 'lucide-react';
+import { LockOutlined } from '@ant-design/icons';
+import styles from './ProtectedAction.module.css';
 
 interface ProtectedActionProps {
   permission?: string;
@@ -56,14 +57,12 @@ const ProtectedAction: React.FC<ProtectedActionProps> = ({
 
   if (showLocked) {
     return (
-      <div className="relative inline-block">
-        <div className="opacity-50 pointer-events-none">
+      <span className={styles.locked} aria-label="Action unavailable: insufficient permission">
+        <span className={styles.content} aria-hidden="true">
           {children}
-        </div>
-        <div className="absolute inset-0 flex items-center justify-center">
-          <Lock className="w-4 h-4 text-gray-500" />
-        </div>
-      </div>
+        </span>
+        <span className={styles.overlay} aria-hidden="true"><LockOutlined /></span>
+      </span>
     );
   }
 

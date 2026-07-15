@@ -1,7 +1,7 @@
 import { Modal, Form, Input, Select, Button, message, Space } from 'antd';
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
-import axios from 'axios';
+import api from '@/shared/api/client';
 
 interface InspectionPointFormProps {
   visible: boolean;
@@ -19,7 +19,7 @@ export const InspectionPointForm = ({
 
   // Temporary direct mutation until hook is created
   const createMutation = useMutation({
-    mutationFn: (data: any) => axios.post('/api/quality/inspections/points', data),
+    mutationFn: (data: any) => api.post('/api/quality/inspections/points', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['inspection-points'] });
       message.success('Inspection point created');

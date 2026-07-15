@@ -15,7 +15,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from typing import Optional
-from datetime import datetime, date
+from datetime import UTC, datetime, date
 from decimal import Decimal
 import enum
 
@@ -171,6 +171,14 @@ class ProcurementRFQ(Base, TimestampMixin):
     )
     creator: Mapped[Optional["User"]] = relationship("User", foreign_keys=[created_by])
     
+    @property
+    def component_name(self) -> Optional[str]:
+        return self.component.name if self.component else None
+
+    @property
+    def quotes_count(self) -> int:
+        return len(self.quotes) if self.quotes else 0
+
     def __repr__(self):
         return f"<ProcurementRFQ(rfq_number={self.rfq_number}, status={self.status.value})>"
 
@@ -211,6 +219,22 @@ class SupplierQuote(Base, TimestampMixin):
     rfq: Mapped["ProcurementRFQ"] = relationship("ProcurementRFQ", back_populates="quotes")
     supplier: Mapped["Supplier"] = relationship("Supplier")
     
+    @property
+    def supplier_name(self) -> Optional[str]:
+        return self.supplier.name if self.supplier else None
+
+    @property
+    def total_price(self) -> Optional[Decimal]:
+        if self.rfq:
+            return self.unit_price * self.rfq.quantity
+        return None
+
+    @property
+    def delivery_date(self) -> Optional[date]:
+        from datetime import timedelta
+        base_date = self.submitted_at.date() if self.submitted_at else date.today()
+        return base_date + timedelta(days=self.lead_time_days)
+
     def __repr__(self):
         return f"<SupplierQuote(rfq_id={self.rfq_id}, supplier_id={self.supplier_id}, price={self.unit_price})>"
 
@@ -267,6 +291,20 @@ class SupplierContract(Base, TimestampMixin):
     creator: Mapped[Optional["User"]] = relationship("User", foreign_keys=[created_by])
     approver: Mapped[Optional["User"]] = relationship("User", foreign_keys=[approved_by])
     
+    @property
+    def days_until_expiry(self) -> Optional[int]:
+        if self.end_date:
+            return (self.end_date - date.today()).days
+        return None
+
+    @property
+    def pricing_items_count(self) -> int:
+        return len(self.pricing) if self.pricing else 0
+
+    @property
+    def supplier_name(self) -> Optional[str]:
+        return self.supplier.name if self.supplier else None
+
     def __repr__(self):
         return f"<SupplierContract(contract_number={self.contract_number}, supplier_id={self.supplier_id}, status={self.status.value})>"
 
@@ -434,7 +472,7 @@ class ComponentPriceHistory(Base):
     recorded_by: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("users.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), 
-        default=datetime.utcnow,
+        default=lambda: datetime.now(UTC),
         nullable=False
     )
     

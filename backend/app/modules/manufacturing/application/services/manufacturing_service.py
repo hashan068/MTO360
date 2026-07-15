@@ -5,7 +5,7 @@ Business logic for manufacturing operations.
 """
 from typing import Optional, List
 from sqlalchemy.ext.asyncio import AsyncSession
-from datetime import datetime
+from datetime import UTC, datetime
 
 from app.models.manufacturing import (
     ManufacturingOrder,
@@ -146,9 +146,9 @@ class ManufacturingService:
         updates = {"status": new_status}
         
         if new_status == ManufacturingOrderStatusEnum.IN_PRODUCTION:
-            updates["production_start_at"] = datetime.utcnow()
+            updates["production_start_at"] = datetime.now(UTC)
         elif new_status == ManufacturingOrderStatusEnum.COMPLETED:
-            now = datetime.utcnow()
+            now = datetime.now(UTC)
             updates["end_at"] = now
             if order.created_at:
                 updates["mfg_lead_time"] = now - order.created_at

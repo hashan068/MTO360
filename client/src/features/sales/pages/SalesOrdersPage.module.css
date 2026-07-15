@@ -1,0 +1,10 @@
+.page { width: 100%; }
+.filters { margin-bottom: 20px; }
+.search { flex: 1 1 280px; }
+.status { min-width: 220px; }
+.row { cursor: pointer; }
+.mobileButton { appearance: none; background: transparent; border: 0; color: inherit; cursor: pointer; font: inherit; padding: 0; text-align: left; width: 100%; }
+.mobileButton:focus-visible { border-radius: var(--ant-border-radius-lg); outline: 2px solid var(--ant-color-primary); outline-offset: 2px; }
+.mobileCard { cursor: pointer; min-height: 132px; }
+.mobileFooter { margin-top: 24px; }
+@media (max-width: 575px) { .status { min-width: 100%; } }

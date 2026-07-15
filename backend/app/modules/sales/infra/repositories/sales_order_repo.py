@@ -4,7 +4,7 @@ Sales Order Repository Implementation
 from typing import Optional, List
 from datetime import date, datetime
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 from decimal import Decimal
 
@@ -41,6 +41,8 @@ class SalesOrderRepository:
         end_date: Optional[date] = None,
         status_filter: Optional[SalesOrderStatusEnum] = None,
         search: Optional[str] = None,
+        sort_by: str = "created_at",
+        sort_order: str = "desc",
     ) -> List[SalesOrder]:
         """Get all sales orders with pagination, date filtering, status filter, and search"""
         from app.models.sales import SalesOrderItem, Product, Customer
@@ -72,13 +74,41 @@ class SalesOrderRepository:
                 Customer.name.ilike(search_pattern)
             )
         
+        sort_column = {
+            "id": SalesOrder.id,
+            "created_at": SalesOrder.created_at,
+            "total_amount": SalesOrder.total_amount,
+            "status": SalesOrder.status,
+            "delivery_date": SalesOrder.delivery_date,
+        }[sort_by]
+        ordering = sort_column.asc() if sort_order == "asc" else sort_column.desc()
         result = await self.db.execute(
             query
             .offset(skip)
             .limit(limit)
-            .order_by(SalesOrder.created_at.desc())
+            .order_by(ordering)
         )
         return list(result.scalars().all())
+
+    async def count(
+        self,
+        start_date: Optional[date] = None,
+        end_date: Optional[date] = None,
+        status_filter: Optional[SalesOrderStatusEnum] = None,
+        search: Optional[str] = None,
+    ) -> int:
+        from app.models.sales import Customer
+
+        query = select(func.count(SalesOrder.id))
+        if start_date:
+            query = query.where(SalesOrder.created_at >= datetime.combine(start_date, datetime.min.time()))
+        if end_date:
+            query = query.where(SalesOrder.created_at <= datetime.combine(end_date, datetime.max.time()))
+        if status_filter:
+            query = query.where(SalesOrder.status == status_filter)
+        if search:
+            query = query.join(Customer).where(Customer.name.ilike(f"%{search}%"))
+        return int((await self.db.execute(query)).scalar_one())
     
     async def create(self, *, customer_id: int, total_amount: float,
                      status: SalesOrderStatusEnum = SalesOrderStatusEnum.PENDING,

@@ -1,6 +1,6 @@
 import { PlusOutlined } from '@ant-design/icons';
 import {
-  App as AntdApp,
+  App as UIApp,
   Button,
   Card,
   Drawer,
@@ -12,7 +12,7 @@ import {
   Table,
   Typography,
 } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType as ColumnsType } from 'antd';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { billOfMaterialsApi } from '@/features/manufacturing/api';
@@ -27,7 +27,7 @@ import type { Component } from '@/features/inventory/types';
 import type { Product } from '@/features/sales/types';
 
 const BillOfMaterialsPage = () => {
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
   const [isDrawerOpen, setDrawerOpen] = useState(false);
   const [form] = Form.useForm<BillOfMaterialCreatePayload>();
 

@@ -9,6 +9,7 @@ from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
+from app.config.migrations import skip_incremental_migration
 
 
 # revision identifiers, used by Alembic.
@@ -19,6 +20,8 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
+    if skip_incremental_migration(op.get_bind()):
+        return
     # Add email tracking fields to quotations table
     op.add_column('quotations', sa.Column('email_sent_at', sa.DateTime(timezone=True), nullable=True))
     op.add_column('quotations', sa.Column('email_sent_count', sa.Integer(), nullable=False, server_default='0'))

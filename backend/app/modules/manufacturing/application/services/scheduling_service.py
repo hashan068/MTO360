@@ -1,7 +1,7 @@
 """
 Scheduling Service - Core scheduling logic for production planning
 """
-from datetime import datetime, timedelta, date
+from datetime import UTC, datetime, timedelta, date
 from typing import List, Dict, Optional, Tuple
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, or_
@@ -215,7 +215,11 @@ class SchedulingService:
             if capacity_info["available_minutes"] >= duration_minutes:
                 # Find the actual start time within this day
                 # For simplicity, schedule at start of work day or after the given time
-                start_of_day = datetime.combine(search_date, datetime.min.time().replace(hour=8))
+                start_of_day = datetime.combine(
+                    search_date,
+                    datetime.min.time().replace(hour=8),
+                    tzinfo=after_datetime.tzinfo,
+                )
                 
                 # If this is the first day and after_datetime is later, use that
                 if day_offset == 0 and after_datetime > start_of_day:
@@ -340,7 +344,7 @@ class SchedulingService:
 
         # Determine earliest start time
         # Use max of: current time, MO creation time, material available time
-        earliest_start = max(datetime.utcnow(), mo.created_at)
+        earliest_start = max(datetime.now(UTC), mo.created_at)
         
         # Check material availability if BOM exists
         if mo.bom_id:

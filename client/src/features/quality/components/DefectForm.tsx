@@ -26,7 +26,7 @@ export const DefectForm = ({
       message.success('Defect reported successfully');
       form.resetFields();
       onClose();
-    } catch (error) {
+    } catch {
       message.error('Failed to report defect');
     }
   };

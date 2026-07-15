@@ -2,7 +2,7 @@
 NCR (Non-Conformance Report) Repository - Infrastructure Layer
 """
 from typing import Optional, List, Dict, Any
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import and_, or_, func
 
@@ -87,8 +87,8 @@ class NCRRepository(NCRRepositoryProtocol):
         - Status is 'open' or 'investigating' for more than days_threshold days
         - Status is 'pending_approval' for more than 3 days
         """
-        cutoff_date = datetime.utcnow() - timedelta(days=days_threshold)
-        approval_cutoff = datetime.utcnow() - timedelta(days=3)
+        cutoff_date = datetime.now(UTC) - timedelta(days=days_threshold)
+        approval_cutoff = datetime.now(UTC) - timedelta(days=3)
         
         return self.db.query(NonConformanceReport).options(
             joinedload(NonConformanceReport.owner),
@@ -179,7 +179,7 @@ class NCRRepository(NCRRepositoryProtocol):
     
     def generate_ncr_number(self) -> str:
         """Generate unique NCR number: NCR-YYYYMMDD-XXXX"""
-        today = datetime.utcnow().strftime("%Y%m%d")
+        today = datetime.now(UTC).strftime("%Y%m%d")
         prefix = f"NCR-{today}"
         
         # Get the count of NCRs created today
@@ -269,7 +269,7 @@ class NCRRepository(NCRRepositoryProtocol):
         
         aging_data = []
         for ncr in open_ncrs:
-            days_open = (datetime.utcnow() - ncr.created_at).days
+            days_open = (datetime.now(UTC) - ncr.created_at).days
             aging_data.append({
                 "ncr_id": ncr.id,
                 "ncr_number": ncr.ncr_number,

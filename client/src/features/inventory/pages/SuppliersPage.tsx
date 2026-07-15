@@ -1,6 +1,6 @@
 import { EditOutlined, PlusOutlined } from '@ant-design/icons';
 import {
-  App as AntdApp,
+  App as UIApp,
   Button,
   Card,
   Drawer,
@@ -12,9 +12,9 @@ import {
   Tag,
   Typography,
 } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType as ColumnsType } from 'antd';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { suppliersApi } from '@/features/inventory/api';
 import type { Supplier, SupplierCreatePayload, SupplierUpdatePayload } from '@/features/inventory/types';
 
@@ -23,7 +23,7 @@ interface SupplierFormValues extends SupplierCreatePayload {}
 type Mode = 'create' | 'edit';
 
 const SuppliersPage = () => {
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
   const [drawerMode, setDrawerMode] = useState<Mode>('create');
   const [editingSupplier, setEditingSupplier] = useState<Supplier | null>(null);
   const [isDrawerOpen, setDrawerOpen] = useState(false);
@@ -64,7 +64,7 @@ const SuppliersPage = () => {
     setDrawerOpen(true);
   };
 
-  const openEditDrawer = (supplier: Supplier) => {
+  const openEditDrawer = useCallback((supplier: Supplier) => {
     setDrawerMode('edit');
     setEditingSupplier(supplier);
     form.setFieldsValue({
@@ -76,7 +76,7 @@ const SuppliersPage = () => {
       notes: supplier.notes ?? '',
     });
     setDrawerOpen(true);
-  };
+  }, [form]);
 
   const handleSubmit = (values: SupplierFormValues) => {
     const payload = { ...values, notes: values.notes ?? '', address: values.address ?? '', website: values.website ?? '' };
@@ -122,7 +122,7 @@ const SuppliersPage = () => {
         ),
       },
     ],
-    []
+    [openEditDrawer]
   );
 
   return (

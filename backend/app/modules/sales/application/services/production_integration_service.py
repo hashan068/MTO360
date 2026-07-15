@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_
 
-from app.models.sales import SalesOrder
+from app.models.sales import SalesOrder, SalesOrderItem
 from app.models.manufacturing import ManufacturingOrder, ManufacturingOrderStatusEnum
 
 
@@ -42,9 +42,9 @@ class ProductionIntegrationService:
         
         # Get associated manufacturing orders
         result = await self.db.execute(
-            select(ManufacturingOrder).where(
-                ManufacturingOrder.sales_order_id == sales_order_id
-            )
+            select(ManufacturingOrder)
+            .join(SalesOrderItem, ManufacturingOrder.sales_order_item_id == SalesOrderItem.id)
+            .where(SalesOrderItem.order_id == sales_order_id)
         )
         manufacturing_orders = result.scalars().all()
         
@@ -93,9 +93,9 @@ class ProductionIntegrationService:
         
         # Get manufacturing orders
         result = await self.db.execute(
-            select(ManufacturingOrder).where(
-                ManufacturingOrder.sales_order_id == sales_order_id
-            )
+            select(ManufacturingOrder)
+            .join(SalesOrderItem, ManufacturingOrder.sales_order_item_id == SalesOrderItem.id)
+            .where(SalesOrderItem.order_id == sales_order_id)
         )
         mos = result.scalars().all()
         
@@ -176,9 +176,9 @@ class ProductionIntegrationService:
         
         # Get manufacturing orders
         result = await self.db.execute(
-            select(ManufacturingOrder).where(
-                ManufacturingOrder.sales_order_id == sales_order_id
-            )
+            select(ManufacturingOrder)
+            .join(SalesOrderItem, ManufacturingOrder.sales_order_item_id == SalesOrderItem.id)
+            .where(SalesOrderItem.order_id == sales_order_id)
         )
         mos = result.scalars().all()
         
@@ -360,9 +360,9 @@ class ProductionIntegrationService:
         """
         # Get manufacturing orders
         result = await self.db.execute(
-            select(ManufacturingOrder).where(
-                ManufacturingOrder.sales_order_id == sales_order_id
-            )
+            select(ManufacturingOrder)
+            .join(SalesOrderItem, ManufacturingOrder.sales_order_item_id == SalesOrderItem.id)
+            .where(SalesOrderItem.order_id == sales_order_id)
         )
         mos = result.scalars().all()
         

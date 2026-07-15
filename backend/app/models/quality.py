@@ -14,7 +14,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from typing import Optional
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 import enum
 
@@ -184,7 +184,7 @@ class InspectionResult(Base, TimestampMixin):
     # Inspector and timing
     inspector_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=False)
     inspection_date: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=datetime.utcnow
+        DateTime(timezone=True), nullable=False, default=lambda: datetime.now(UTC)
     )
     
     # Result
@@ -222,6 +222,14 @@ class InspectionResult(Base, TimestampMixin):
         "Defect", back_populates="inspection_result", cascade="all, delete-orphan"
     )
     
+    @property
+    def inspection_point_name(self) -> Optional[str]:
+        return self.inspection_point.name if self.inspection_point else None
+
+    @property
+    def inspector_name(self) -> Optional[str]:
+        return self.inspector.username if self.inspector else None
+
     def __repr__(self):
         return f"<InspectionResult(id={self.id}, result={self.result.value}, inspection_point_id={self.inspection_point_id})>"
 
@@ -309,6 +317,22 @@ class Defect(Base, TimestampMixin):
         "CorrectiveAction", back_populates="defect", foreign_keys="[CorrectiveAction.defect_id]"
     )
     
+    @property
+    def component_name(self) -> Optional[str]:
+        return self.component.name if self.component else None
+
+    @property
+    def reported_by_name(self) -> Optional[str]:
+        return self.reported_by.username if self.reported_by else None
+
+    @property
+    def operator_name(self) -> Optional[str]:
+        return self.operator.username if self.operator else None
+
+    @property
+    def supplier_name(self) -> Optional[str]:
+        return self.supplier.name if self.supplier else None
+
     def __repr__(self):
         return f"<Defect(id={self.id}, number={self.defect_number}, type={self.defect_type.value}, severity={self.severity.value})>"
 
@@ -610,7 +634,7 @@ class QualityHold(Base, TimestampMixin):
     # Ownership
     placed_by_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=False)
     placed_date: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=datetime.utcnow
+        DateTime(timezone=True), nullable=False, default=lambda: datetime.now(UTC)
     )
     
     # Release

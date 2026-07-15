@@ -1,0 +1,88 @@
+{
+  "realm": "mto360",
+  "displayName": "MTO360",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": true,
+  "rememberMe": true,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "roles": {
+    "realm": [
+      { "name": "Administrator" },
+      { "name": "Executive" },
+      { "name": "Sales" },
+      { "name": "Sales Manager" },
+      { "name": "Planner" },
+      { "name": "Production Manager" },
+      { "name": "Operator" },
+      { "name": "Quality" },
+      { "name": "Procurement Manager" },
+      { "name": "Finance Manager" }
+    ]
+  },
+  "groups": [
+    { "name": "Administrators", "realmRoles": ["Administrator"] },
+    { "name": "Executives", "realmRoles": ["Executive"] },
+    { "name": "Sales", "realmRoles": ["Sales"] },
+    { "name": "Sales Managers", "realmRoles": ["Sales Manager"] },
+    { "name": "Planners", "realmRoles": ["Planner"] },
+    { "name": "Production Managers", "realmRoles": ["Production Manager"] },
+    { "name": "Operators", "realmRoles": ["Operator"] },
+    { "name": "Quality", "realmRoles": ["Quality"] },
+    { "name": "Procurement", "realmRoles": ["Procurement Manager"] },
+    { "name": "Finance", "realmRoles": ["Finance Manager"] }
+  ],
+  "clients": [
+    {
+      "clientId": "mto360-web",
+      "name": "MTO360 web application",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "rootUrl": "${MTO360_APP_ORIGIN}",
+      "baseUrl": "${MTO360_APP_ORIGIN}/",
+      "redirectUris": ["${MTO360_APP_ORIGIN}/*"],
+      "webOrigins": ["${MTO360_APP_ORIGIN}"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${MTO360_APP_ORIGIN}/*"
+      },
+      "defaultClientScopes": ["web-origins", "acr", "profile", "roles", "email"],
+      "protocolMappers": [
+        {
+          "name": "mto360-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "mto360-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "consentRequired": false,
+          "config": {
+            "full.path": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "groups",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 Supplier Performance Repository
 """
 from typing import Optional, List
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from sqlalchemy import select, func, and_, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 from decimal import Decimal
@@ -239,7 +239,7 @@ class SupplierPerformanceRepository:
             if hasattr(performance, key):
                 setattr(performance, key, value)
         
-        performance.updated_at = datetime.utcnow()
+        performance.updated_at = datetime.now(UTC)
         await self.db.commit()
         await self.db.refresh(performance)
         return performance

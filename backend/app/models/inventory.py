@@ -14,7 +14,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import UUID
 from typing import Optional
-from datetime import datetime
+from datetime import UTC, datetime
 import enum
 
 from app.models.base import Base, TimestampMixin
@@ -58,7 +58,7 @@ class Supplier(Base, TimestampMixin):
     website: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    date_added: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
+    date_added: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False)
     
     # Relationships
     components: Mapped[list["Component"]] = relationship("Component", back_populates="supplier")
@@ -162,7 +162,7 @@ class PurchaseOrder(Base, TimestampMixin):
     
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     creator_id: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("users.id"), nullable=True)
-    purchase_requisition_id: Mapped[int] = mapped_column(Integer, ForeignKey("purchase_requisitions.id"), nullable=False)
+    purchase_requisition_id: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("purchase_requisitions.id"), nullable=True)
     supplier_id: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("suppliers.id"), nullable=True)
     status: Mapped[PurchaseOrderStatusEnum] = mapped_column(SQLEnum(PurchaseOrderStatusEnum), default=PurchaseOrderStatusEnum.DRAFT, nullable=False)
     notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
@@ -170,7 +170,7 @@ class PurchaseOrder(Base, TimestampMixin):
     total_price: Mapped[Optional[Numeric]] = mapped_column(Numeric(10, 2), nullable=True)
     
     # Relationships
-    purchase_requisition: Mapped["PurchaseRequisition"] = relationship("PurchaseRequisition", back_populates="purchase_orders")
+    purchase_requisition: Mapped[Optional["PurchaseRequisition"]] = relationship("PurchaseRequisition", back_populates="purchase_orders")
     supplier: Mapped[Optional["Supplier"]] = relationship("Supplier", back_populates="purchase_orders")
     
     def __repr__(self):
@@ -186,7 +186,7 @@ class ReplenishTransaction(Base):
     component_id: Mapped[int] = mapped_column(Integer, ForeignKey("components.id"), nullable=False)
     quantity: Mapped[int] = mapped_column(Integer, nullable=False)
     user_id: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("users.id"), nullable=True)
-    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
+    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False)
     
     # Relationships
     purchase_requisition: Mapped["PurchaseRequisition"] = relationship("PurchaseRequisition", back_populates="replenish_transactions")
@@ -205,7 +205,7 @@ class ConsumptionTransaction(Base):
     component_id: Mapped[int] = mapped_column(Integer, ForeignKey("components.id"), nullable=False)
     quantity: Mapped[int] = mapped_column(Integer, nullable=False)
     user_id: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("users.id"), nullable=True)
-    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
+    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False)
     
     # Relationships
     component = relationship("Component", back_populates="consumption_transactions")

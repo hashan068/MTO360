@@ -83,7 +83,15 @@ class ManufacturingOrder(Base, TimestampMixin):
     
     # Quality Management fields
     quality_status: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)  # pass, fail, pending_inspection
-    final_inspection_result_id: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("inspection_results.id"), nullable=True)
+    final_inspection_result_id: Mapped[Optional[int]] = mapped_column(
+        Integer,
+        ForeignKey(
+            "inspection_results.id",
+            name="fk_manufacturing_orders_final_inspection_result_id",
+            use_alter=True,
+        ),
+        nullable=True,
+    )
     
     # Relationships
     sales_order_item = relationship("SalesOrderItem", back_populates="manufacturing_orders")

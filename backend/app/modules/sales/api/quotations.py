@@ -12,6 +12,7 @@ from app.schemas.sales import (
     QuotationCreate,
     QuotationResponse,
     QuotationStatusUpdate,
+    QuotationUpdate,
     SalesOrderResponse,
 )
 from app.models.sales import QuotationStatusEnum
@@ -146,6 +147,42 @@ async def delete_quotation_item(
     result = await service.delete_quotation_item(item_id)
     if not result:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Quotation item not found")
+
+@router.put("/{quotation_id}", response_model=QuotationResponse)
+async def update_quotation(
+    quotation_id: int,
+    data: QuotationUpdate,
+    db: AsyncSession = Depends(get_db),
+    user_id: int = Depends(get_current_user_id),
+):
+    """Update quotation"""
+    service = QuotationService(db)
+    try:
+        quotation = await service.update_quotation(
+            quotation_id=quotation_id,
+            **data.model_dump(exclude_unset=True)
+        )
+        if not quotation:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Quotation not found")
+        if quotation.customer:
+            quotation.customer_name = quotation.customer.name
+        # Set computed fields
+        quotation.is_expired = service.check_expiration(quotation)
+        quotation.can_edit = service.can_edit(quotation)
+        logger.info(f"Updated Quotation {quotation_id} by user {user_id}")
+        return quotation
+    except DocumentNotFoundError as e:
+        logger.warning(f"Quotation {quotation_id} not found for update")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    except DocumentLockedException as e:
+        logger.warning(f"Quotation {quotation_id} is locked: {str(e)}")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    except Exception as e:
+        logger.error(f"Error updating quotation {quotation_id}: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="An error occurred while updating quotation"
+        )
 
 
 @router.put("/{quotation_id}/status", response_model=QuotationResponse)

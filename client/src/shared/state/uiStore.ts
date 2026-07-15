@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
+export type DensityMode = 'compact' | 'comfortable';
 
 export interface NotificationMessage {
   id: string;
@@ -13,11 +14,13 @@ export interface NotificationMessage {
 
 interface UIState {
   theme: ThemeMode;
+  density: DensityMode;
   isSidebarCollapsed: boolean;
   notifications: NotificationMessage[];
   toggleSidebar: () => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
   setTheme: (mode: ThemeMode) => void;
+  setDensity: (density: DensityMode) => void;
   pushNotification: (notification: Omit<NotificationMessage, 'createdAt'>) => void;
   dismissNotification: (id: string) => void;
   clearNotifications: () => void;
@@ -27,6 +30,7 @@ export const useUIStore = create<UIState>()(
   persist(
     (set) => ({
       theme: 'system',
+      density: 'compact',
       isSidebarCollapsed: false,
       notifications: [],
       toggleSidebar: () => {
@@ -34,6 +38,7 @@ export const useUIStore = create<UIState>()(
       },
       setSidebarCollapsed: (collapsed: boolean) => set({ isSidebarCollapsed: collapsed }),
       setTheme: (mode: ThemeMode) => set({ theme: mode }),
+      setDensity: (density: DensityMode) => set({ density }),
       pushNotification: (notification) => {
         set((state) => ({
           notifications: [
@@ -56,6 +61,7 @@ export const useUIStore = create<UIState>()(
       name: 'mto360-ui',
       partialize: (state) => ({
         theme: state.theme,
+        density: state.density,
         isSidebarCollapsed: state.isSidebarCollapsed,
       }),
     }

@@ -11,7 +11,7 @@ import {
   SearchOutlined,
   ExclamationCircleOutlined,
 } from '@ant-design/icons';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType as ColumnsType } from 'antd';
 import { useWorkCenters, useDeleteWorkCenter } from '../hooks/useWorkCenters';
 import { WorkCenterForm } from './WorkCenterForm';
 import type { WorkCenter } from '@/types/manufacturing';

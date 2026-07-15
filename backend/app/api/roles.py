@@ -30,6 +30,7 @@ async def get_all_permissions(
     module: str = Query(None, description="Filter by module"),
     db: AsyncSession = Depends(get_db),
     user_id: int = Depends(get_current_user_id),
+    _: None = Depends(require_permission("admin.roles.manage")),
 ):
     """Get all available permissions (optionally filtered by module)"""
     query = select(Permission)
@@ -48,6 +49,7 @@ async def get_all_permissions(
 async def get_all_roles(
     db: AsyncSession = Depends(get_db),
     user_id: int = Depends(get_current_user_id),
+    _: None = Depends(require_permission("admin.roles.manage")),
 ):
     """Get all roles with their permissions"""
     query = select(Role).order_by(Role.name)
@@ -62,6 +64,7 @@ async def get_role(
     role_id: int,
     db: AsyncSession = Depends(get_db),
     user_id: int = Depends(get_current_user_id),
+    _: None = Depends(require_permission("admin.roles.manage")),
 ):
     """Get a specific role by ID"""
     query = select(Role).where(Role.id == role_id)

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build Ant ERP UI"
+  short_description: "Build production-ready Ant ERP workflows"
+  default_prompt: "Use $build-ant-erp-ui to implement a typed, accessible MTO360 workflow."

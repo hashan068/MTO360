@@ -108,8 +108,9 @@ class RFQService:
                 )
         
         await self.db.commit()
-        await self.db.refresh(rfq)
-        return rfq
+        # Fetch fully populated RFQ with all relationships loaded to avoid lazy-loading exceptions
+        populated_rfq = await self.rfq_repo.get_by_id(rfq.id)
+        return populated_rfq
     
     async def update_rfq(self, rfq_id: int, **kwargs) -> Optional[RFQ]:
         """Update RFQ with status validation"""
@@ -132,6 +133,8 @@ class RFQService:
         rfq = await self.rfq_repo.update(rfq_id, **kwargs)
         if rfq:
             await self.db.commit()
+            # Fetch fully populated RFQ
+            rfq = await self.rfq_repo.get_by_id(rfq.id)
         return rfq
     
     def _validate_rfq_status_transition(
@@ -229,8 +232,9 @@ class RFQService:
         await self.rfq_repo.update(rfq_id, status=RFQStatusEnum.COMPLETED)
         
         await self.db.commit()
-        await self.db.refresh(quotation)
-        return quotation
+        # Fetch fully populated quotation
+        populated_quotation = await self.quotation_repo.get_by_id(quotation.id)
+        return populated_quotation
     
     async def get_rfq_quotations(self, rfq_id: int) -> List[Quotation]:
         """Get all quotations created from this RFQ"""

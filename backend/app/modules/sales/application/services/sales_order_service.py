@@ -57,6 +57,8 @@ class SalesOrderService:
         end_date: Optional[date] = None,
         status_filter: Optional[SalesOrderStatusEnum] = None,
         search: Optional[str] = None,
+        sort_by: str = "created_at",
+        sort_order: str = "desc",
     ) -> List[SalesOrder]:
         """Get all sales orders with date filtering, status filter, and search"""
         return await self.sales_order_repo.get_all(
@@ -66,6 +68,8 @@ class SalesOrderService:
             end_date=end_date,
             status_filter=status_filter,
             search=search,
+            sort_by=sort_by,
+            sort_order=sort_order,
         )
     
     async def create_sales_order(
@@ -110,8 +114,9 @@ class SalesOrderService:
             )
         
         await self.db.commit()
-        await self.db.refresh(order)
-        return order
+        # Fetch fully populated order with all relationships loaded to avoid lazy-loading exceptions
+        populated_order = await self.sales_order_repo.get_by_id(order.id)
+        return populated_order
     
     async def update_sales_order(self, order_id: int, **kwargs) -> Optional[SalesOrder]:
         """Update sales order with edit permission check"""
@@ -128,6 +133,8 @@ class SalesOrderService:
         order = await self.sales_order_repo.update(order_id, **kwargs)
         if order:
             await self.db.commit()
+            # Fetch fully populated order
+            order = await self.sales_order_repo.get_by_id(order.id)
         return order
     
     async def delete_sales_order(self, order_id: int) -> bool:
@@ -174,7 +181,9 @@ class SalesOrderService:
         # Update status
         order = await self.sales_order_repo.update(order_id, **update_data)
         await self.db.commit()
-        return order
+        # Fetch fully populated order
+        populated_order = await self.sales_order_repo.get_by_id(order.id)
+        return populated_order
     
     def validate_status_transition(
         self,
@@ -242,7 +251,9 @@ class SalesOrderService:
         # Update status to cancelled
         order = await self.sales_order_repo.update(order_id, status=SalesOrderStatusEnum.CANCELLED)
         await self.db.commit()
-        return order
+        # Fetch fully populated order
+        populated_order = await self.sales_order_repo.get_by_id(order.id)
+        return populated_order
     
     def can_edit(self, order: SalesOrder) -> bool:
         """Check if sales order can be edited based on status"""

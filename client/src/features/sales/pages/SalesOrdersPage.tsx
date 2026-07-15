@@ -1,162 +1,101 @@
-import { SearchOutlined } from '@ant-design/icons';
-import {
-  Card,
-  DatePicker,
-  Input,
-  Select,
-  Space,
-  Table,
-  Typography,
-} from 'antd';
-import type { ColumnsType } from 'antd/es/table';
-import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useDeferredValue, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import dayjs from 'dayjs';
+import { Button, Card, Flex, Grid, Input, Select, Space, Table, Typography, type TableColumnsType as ColumnsType } from 'antd';
+import { ArrowLeftOutlined, ArrowRightOutlined, SearchOutlined, ShoppingCartOutlined } from '@ant-design/icons';
 import { salesOrdersApi } from '@/features/sales/api';
-import type {
-  SalesOrder,
-  SalesOrderStatus,
-} from '@/features/sales/types';
-import { formatCurrency } from '@/shared/utils/format';
-import { StatusBadge } from '@/features/sales/components/StatusBadge';
+import type { SalesOrder, SalesOrderStatus } from '@/features/sales/types';
+import { EmptyState } from '@/shared/components/EmptyState';
+import { PageHeader } from '@/shared/components/PageHeader';
+import { StatusBadge } from '@/shared/components/StatusBadge';
+import { formatCurrency, formatDate } from '@/shared/lib/utils';
+import styles from './SalesOrdersPage.module.css';
 
-const { RangePicker } = DatePicker;
+const statuses: Array<{ value: '' | SalesOrderStatus; label: string }> = [
+  { value: '', label: 'All statuses' }, { value: 'pending', label: 'Pending' }, { value: 'confirmed', label: 'Confirmed' }, { value: 'processing', label: 'Processing' }, { value: 'production_scheduled', label: 'Production scheduled' }, { value: 'in_production', label: 'In production' }, { value: 'production_delayed', label: 'Delayed' }, { value: 'ready_to_ship', label: 'Ready to ship' }, { value: 'delivered', label: 'Delivered' }, { value: 'cancelled', label: 'Cancelled' },
+];
 
-const SalesOrdersPage = () => {
+export default function SalesOrdersPage() {
   const navigate = useNavigate();
-  const [statusFilter, setStatusFilter] = useState<SalesOrderStatus | undefined>(undefined);
-  const [searchText, setSearchText] = useState<string>('');
-  const [dateRange, setDateRange] = useState<[string, string] | undefined>(undefined);
-
-  const {
-    data: salesOrders = [],
-    isLoading,
-  } = useQuery<SalesOrder[]>({
-    queryKey: ['sales', 'orders', 'list', statusFilter, searchText, dateRange],
-    queryFn: () => salesOrdersApi.list({ 
-      status: statusFilter,
-      search: searchText || undefined,
-      date_from: dateRange?.[0],
-      date_to: dateRange?.[1],
-      limit: 200 
-    }),
+  const screens = Grid.useBreakpoint();
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState<'' | SalesOrderStatus>('');
+  const deferredSearch = useDeferredValue(search);
+  const pageSize = 10;
+  const { data, isLoading, isFetching } = useQuery({
+    queryKey: ['sales', 'orders', 'workspace-list', page, deferredSearch, status],
+    queryFn: () => salesOrdersApi.listPage({ page, page_size: pageSize, search: deferredSearch || undefined, status: status || undefined, sort_by: 'created_at', sort_order: 'desc' }),
+    placeholderData: keepPreviousData,
   });
-
+  const orders = data?.items ?? [];
+  const openOrder = (order: SalesOrder) => navigate(`/sales/orders/${order.id}`);
   const columns: ColumnsType<SalesOrder> = [
-    { 
-      title: 'ID', 
-      dataIndex: 'id', 
-      key: 'id', 
-      width: 80,
-      render: (value) => `SO-${value}`,
-    },
-    { 
-      title: 'Customer', 
-      dataIndex: 'customer_name', 
-      key: 'customer_name',
-      ellipsis: true,
-    },
-    { 
-      title: 'Date', 
-      dataIndex: 'created_at_date', 
-      key: 'created_at_date',
-      width: 120,
-      render: (value) => value ? dayjs(value).format('MMM D, YYYY') : '-',
-    },
-    { 
-      title: 'Total', 
-      dataIndex: 'total_amount', 
-      key: 'total_amount',
-      width: 120,
-      render: (value) => formatCurrency(value),
-    },
-    {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      width: 160,
-      render: (value: SalesOrderStatus) => <StatusBadge status={value} />,
-    },
+    { title: 'Order', key: 'order', render: (_, order) => <Typography.Text strong>SO-{String(order.id).padStart(5, '0')}</Typography.Text> },
+    { title: 'Customer', key: 'customer', render: (_, order) => order.customer_name || `Customer ${order.customer_id}` },
+    { title: 'Created', key: 'created', render: (_, order) => formatDate(order.created_at_date || order.created_at) },
+    { title: 'Commitment', dataIndex: 'delivery_date', render: (value) => formatDate(value) },
+    { title: 'Value', dataIndex: 'total_amount', align: 'right', render: (value) => formatCurrency(value) },
+    { title: 'Status', dataIndex: 'status', render: (value) => <StatusBadge status={value} /> },
+    { title: '', key: 'open', width: 44, render: () => <ArrowRightOutlined aria-hidden="true" /> },
   ];
 
-  const handleRowClick = (record: SalesOrder) => {
-    navigate(`/sales/orders/${record.id}`);
-  };
-
-  const handleDateRangeChange = (dates: any) => {
-    if (dates && dates[0] && dates[1]) {
-      setDateRange([
-        dates[0].format('YYYY-MM-DD'),
-        dates[1].format('YYYY-MM-DD'),
-      ]);
-    } else {
-      setDateRange(undefined);
-    }
-  };
-
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-        <div>
-          <Typography.Title level={3} style={{ margin: 0, marginBottom: '8px' }}>
-            Sales Orders
-          </Typography.Title>
-          <Typography.Text type="secondary">Track and manage sales order fulfillment.</Typography.Text>
-        </div>
-      </div>
-
+    <Space direction="vertical" size="large" className={styles.page}>
+      <PageHeader eyebrow="Sales workspace" title="Sales orders" description="Prioritize customer commitments, production handoffs, and fulfillment exceptions." />
       <Card>
-        <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-          <Space wrap>
-            <Select
-              placeholder="Filter by status"
-              allowClear
-              style={{ width: 200 }}
-              value={statusFilter}
-              onChange={setStatusFilter}
-              options={[
-                { label: 'Pending', value: 'pending' },
-                { label: 'Confirmed', value: 'confirmed' },
-                { label: 'Processing', value: 'processing' },
-                { label: 'In Production', value: 'in_production' },
-                { label: 'Ready for Delivery', value: 'ready_for_delivery' },
-                { label: 'Delivered', value: 'delivered' },
-                { label: 'Cancelled', value: 'cancelled' },
-              ]}
-            />
-            <RangePicker
-              placeholder={['Start date', 'End date']}
-              onChange={handleDateRangeChange}
-              style={{ width: 280 }}
-            />
-            <Input
-              placeholder="Search by order number or customer"
-              prefix={<SearchOutlined />}
-              allowClear
-              style={{ width: 300 }}
-              value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-            />
-          </Space>
-
-          <Table<SalesOrder>
-            rowKey="id"
-            columns={columns}
-            dataSource={salesOrders || []}
-            loading={isLoading}
-            pagination={{ pageSize: 10 }}
-            onRow={(record) => ({
-              onClick: () => handleRowClick(record),
-              style: { cursor: 'pointer' },
-            })}
+        <Flex className={styles.filters} gap="middle" wrap>
+          <Input
+            allowClear
+            aria-label="Search sales orders"
+            className={styles.search}
+            onChange={(event) => { setSearch(event.target.value); setPage(1); }}
+            placeholder="Search order or customer…"
+            prefix={<SearchOutlined />}
+            value={search}
           />
-        </Space>
+          <Select
+            aria-label="Filter by status"
+            className={styles.status}
+            onChange={(value) => { setStatus(value); setPage(1); }}
+            options={statuses}
+            value={status}
+          />
+        </Flex>
+        {screens.md ? (
+          <Table<SalesOrder>
+            columns={columns}
+            dataSource={orders}
+            loading={isLoading || isFetching}
+            locale={{ emptyText: <EmptyState icon={ShoppingCartOutlined} title="No sales orders found" description="Try a broader search or clear the status filter." /> }}
+            onRow={(order) => ({
+              className: styles.row,
+              onClick: () => openOrder(order),
+              onKeyDown: (event) => { if (event.key === 'Enter') openOrder(order); },
+              role: 'button',
+              tabIndex: 0,
+            })}
+            pagination={{ current: page, pageSize, total: data?.total ?? 0, showSizeChanger: false, onChange: setPage, showTotal: (total) => `${total} orders` }}
+            rowKey="id"
+            scroll={{ x: 820 }}
+          />
+        ) : (
+          <Space direction="vertical" className={styles.page}>
+            {isLoading ? <Card loading /> : orders.length === 0 ? <EmptyState icon={ShoppingCartOutlined} title="No sales orders found" description="Try a broader search or clear the status filter." /> : orders.map((order) => (
+              <button key={order.id} type="button" className={styles.mobileButton} onClick={() => openOrder(order)}>
+                <Card className={styles.mobileCard}>
+                  <Flex justify="space-between" gap="small" align="flex-start"><div><Typography.Text strong>SO-{String(order.id).padStart(5, '0')}</Typography.Text><br /><Typography.Text type="secondary">{order.customer_name || `Customer ${order.customer_id}`}</Typography.Text></div><StatusBadge status={order.status} /></Flex>
+                  <Flex justify="space-between" align="flex-end" className={styles.mobileFooter}><div><Typography.Text type="secondary">Delivery</Typography.Text><br /><Typography.Text>{formatDate(order.delivery_date)}</Typography.Text></div><Typography.Text strong>{formatCurrency(order.total_amount)}</Typography.Text></Flex>
+                </Card>
+              </button>
+            ))}
+            <Flex justify="space-between">
+              <Button icon={<ArrowLeftOutlined />} disabled={page === 1 || isFetching} onClick={() => setPage((value) => value - 1)}>Previous</Button>
+              <Button disabled={page * pageSize >= (data?.total ?? 0) || isFetching} onClick={() => setPage((value) => value + 1)}>Next <ArrowRightOutlined /></Button>
+            </Flex>
+          </Space>
+        )}
       </Card>
-    </div>
+    </Space>
   );
-};
-
-export default SalesOrdersPage;
-
-
+}

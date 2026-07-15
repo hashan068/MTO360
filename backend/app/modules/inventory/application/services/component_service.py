@@ -41,6 +41,7 @@ class ComponentService:
         unit_of_measure: str = "pcs",
         supplier_id: Optional[int] = None,
         cost: float = 0.0,
+        **kwargs,
     ) -> Component:
         """Create a new component"""
         component = await self.component_repo.create(

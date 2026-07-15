@@ -1,0 +1,23 @@
+.screen {
+  align-items: center;
+  background: var(--ant-color-bg-layout, #f5f5f5);
+  color: var(--ant-color-text-secondary, #666);
+  display: flex;
+  font: 14px/1.5 Inter, system-ui, sans-serif;
+  gap: 12px;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+.spinner {
+  animation: spin 0.8s linear infinite;
+  border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 50%;
+  border-top-color: var(--ant-color-primary, #1677ff);
+  height: 24px;
+  width: 24px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 1.8s; } }

@@ -11,6 +11,7 @@ the FK with one that cascades on delete.
 from typing import Sequence, Union
 
 from alembic import op
+from app.config.migrations import skip_incremental_migration
 
 
 revision: str = 'tighten_mo_so_item'
@@ -20,6 +21,8 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
+    if skip_incremental_migration(op.get_bind()):
+        return
     op.execute(
         """
         DO $$

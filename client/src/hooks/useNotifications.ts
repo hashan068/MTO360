@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
-import axios from 'axios';
+import { isAxiosError } from 'axios';
+import api from '@/shared/api/client';
+import { useAuthStore } from '@/features/auth/store/authStore';
 
 export interface Notification {
   id: number;
@@ -14,93 +16,91 @@ export interface Notification {
   action_url?: string;
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '';
-
 export const useNotifications = () => {
+  const accessToken = useAuthStore((state) => state.accessToken);
+  const user = useAuthStore((state) => state.user);
+  const canReadNotifications = Boolean(
+    accessToken
+    && user
+    && (user.is_superuser || user.permissions.includes('notifications.read')),
+  );
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fetchNotifications = useCallback(async () => {
+    if (!canReadNotifications) {
+      setNotifications([]);
+      setUnreadCount(0);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
 
     try {
-      const token = localStorage.getItem('access_token');
-      const response = await axios.get(`${API_BASE_URL}/api/notifications/`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await api.get<Notification[]>('/api/notifications/');
 
-      setNotifications(response.data);
-      setUnreadCount(response.data.filter((n: Notification) => !n.read).length);
-    } catch (err: any) {
-      setError(err.response?.data?.detail || 'Failed to fetch notifications');
-      console.error('Error fetching notifications:', err);
+      const items = Array.isArray(response.data) ? response.data : [];
+      setNotifications(items);
+      setUnreadCount(items.filter((notification) => !notification.read).length);
+    } catch (error: unknown) {
+      const detail = isAxiosError<{ detail?: string }>(error)
+        ? error.response?.data?.detail
+        : undefined;
+      setError(detail || 'Failed to fetch notifications');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [canReadNotifications]);
 
   const markAsRead = useCallback(async (notificationId: number) => {
     try {
-      const token = localStorage.getItem('access_token');
-      await axios.patch(
-        `${API_BASE_URL}/api/notifications/${notificationId}`,
-        { read: true },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      await api.patch(`/api/notifications/${notificationId}/read`);
 
       // Update local state
       setNotifications(prev =>
         prev.map(n => (n.id === notificationId ? { ...n, read: true } : n))
       );
       setUnreadCount(prev => Math.max(0, prev - 1));
-    } catch (err: any) {
-      console.error('Error marking notification as read:', err);
+    } catch (error: unknown) {
+      const detail = isAxiosError<{ detail?: string }>(error)
+        ? error.response?.data?.detail
+        : undefined;
+      setError(detail || 'Failed to mark notification as read');
     }
   }, []);
 
   const markAllAsRead = useCallback(async () => {
     try {
-      const token = localStorage.getItem('access_token');
       const unreadIds = notifications.filter(n => !n.read).map(n => n.id);
 
       await Promise.all(
         unreadIds.map(id =>
-          axios.patch(
-            `${API_BASE_URL}/api/notifications/${id}`,
-            { read: true },
-            {
-              headers: {
-                Authorization: `Bearer ${token}`,
-              },
-            }
-          )
+          api.patch(`/api/notifications/${id}/read`)
         )
       );
 
       setNotifications(prev => prev.map(n => ({ ...n, read: true })));
       setUnreadCount(0);
-    } catch (err: any) {
-      console.error('Error marking all notifications as read:', err);
+    } catch (error: unknown) {
+      const detail = isAxiosError<{ detail?: string }>(error)
+        ? error.response?.data?.detail
+        : undefined;
+      setError(detail || 'Failed to mark notifications as read');
     }
   }, [notifications]);
 
   useEffect(() => {
+    if (!canReadNotifications) return undefined;
     fetchNotifications();
 
     // Poll for new notifications every 30 seconds
     const interval = setInterval(fetchNotifications, 30000);
 
     return () => clearInterval(interval);
-  }, [fetchNotifications]);
+  }, [canReadNotifications, fetchNotifications]);
 
   return {
     notifications,

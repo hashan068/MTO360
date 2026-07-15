@@ -3,6 +3,7 @@ import time
 
 from scripts.seed._session import AsyncSessionLocal
 from scripts.seed import auth, catalog, manufacturing, notifications, procurement, quality, sales
+from app.config.settings import settings
 
 
 async def run() -> int:
@@ -12,6 +13,10 @@ async def run() -> int:
     async with AsyncSessionLocal() as session:
         try:
             refs.update(await auth.seed(session, refs))
+            if settings.is_production:
+                await session.commit()
+                print("[seed] production mode: permission catalog and roles only")
+                return 0
             refs.update(await catalog.seed(session, refs))
             refs.update(await sales.seed(session, refs))
             refs.update(await manufacturing.seed(session, refs))

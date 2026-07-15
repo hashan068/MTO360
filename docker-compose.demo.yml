@@ -1,0 +1,102 @@
+name: mto360-demo
+
+x-logging: &default-logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "5"}
+
+services:
+  postgres:
+    # Demo mirrors production's database major so migration/reset rehearsals are representative.
+    image: postgres:13-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: ${POSTGRES_DB:?required}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes: [mto360_demo_postgres_storage:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+    logging: *default-logging
+
+  backend:
+    image: mto360/backend:${MTO360_IMAGE_TAG:-local}
+    build: {context: ./backend, dockerfile: Dockerfile}
+    restart: unless-stopped
+    environment:
+      APP_MODE: demo
+      DATABASE_URL: ${DATABASE_URL:?required}
+      SECRET_KEY: ${SECRET_KEY:?required}
+      ACCESS_TOKEN_EXPIRE_MINUTES: 15
+      REFRESH_TOKEN_EXPIRE_DAYS: 1
+      CORS_ORIGINS: ${CORS_ORIGINS:?required}
+      DEBUG: "false"
+      ENABLE_DOCS: "false"
+      ENABLE_REGISTRATION: "false"
+      COOKIE_SECURE: "true"
+      TIMEZONE: ${TIMEZONE:-UTC}
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+    logging: *default-logging
+    read_only: true
+    tmpfs: [/tmp]
+
+  worker:
+    image: mto360/backend:${MTO360_IMAGE_TAG:-local}
+    command: ["python", "-m", "app.worker"]
+    restart: unless-stopped
+    environment:
+      APP_MODE: demo
+      DATABASE_URL: ${DATABASE_URL:?required}
+      SECRET_KEY: ${SECRET_KEY:?required}
+      CORS_ORIGINS: ${CORS_ORIGINS:?required}
+      DEBUG: "false"
+      ENABLE_DOCS: "false"
+      ENABLE_REGISTRATION: "false"
+      COOKIE_SECURE: "true"
+      TIMEZONE: ${TIMEZONE:-UTC}
+    depends_on:
+      postgres: {condition: service_healthy}
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os; os.kill(1, 0)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks: [internal]
+    logging: *default-logging
+    read_only: true
+    tmpfs: [/tmp]
+
+  frontend:
+    image: mto360/frontend:${MTO360_IMAGE_TAG:-local}
+    build: {context: ./client, dockerfile: Dockerfile, args: {VITE_API_URL: ""}}
+    restart: unless-stopped
+    ports: ["127.0.0.1:${MTO360_DEMO_BIND_PORT:-8081}:80"]
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+    logging: *default-logging
+    read_only: true
+    tmpfs: [/var/cache/nginx, /var/run]
+
+volumes:
+  mto360_demo_postgres_storage:
+
+networks:
+  internal: {driver: bridge}

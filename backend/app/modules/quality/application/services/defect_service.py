@@ -3,7 +3,7 @@ Defect Service - Application Layer
 Business logic for defect management and analytics
 """
 from typing import Optional, List, Dict, Any
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from sqlalchemy.orm import Session
 
 from app.models.quality import Defect, DefectStatusEnum
@@ -174,7 +174,7 @@ class DefectService:
         Analyze defect patterns to identify recurring issues
         Returns insights for preventive actions
         """
-        end_date = datetime.utcnow()
+        end_date = datetime.now(UTC)
         start_date = end_date - timedelta(days=days_back)
         
         filters = {

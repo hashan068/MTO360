@@ -1,0 +1,7 @@
+.shell { min-height: 100vh; }
+.workspace { min-width: 0; background: var(--mto-color-bg-layout); }
+.content { width: 100%; max-width: 1680px; margin: 0 auto; padding: 24px; }
+.skipLink { position: fixed; z-index: 1000; top: 8px; left: 12px; transform: translateY(-80px); padding: 8px 12px; border-radius: 6px; color: #fff; background: var(--mto-color-primary); transition: transform .15s ease; }
+.skipLink:focus { transform: translateY(0); }
+@media (min-width: 1200px) { .content { padding: 28px 32px 40px; } }
+@media (max-width: 767px) { .content { padding: 16px 16px 80px; } }

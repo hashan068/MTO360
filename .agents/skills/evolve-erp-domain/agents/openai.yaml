@@ -1,0 +1,4 @@
+interface:
+  display_name: "Evolve ERP Domain"
+  short_description: "Evolve bounded ERP domains safely"
+  default_prompt: "Use $evolve-erp-domain to implement an MTO360 domain change with invariants."

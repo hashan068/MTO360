@@ -1,0 +1,36 @@
+.panel {
+  max-width: calc(100vw - 32px);
+  width: 400px;
+}
+
+.header {
+  border-bottom: 1px solid var(--ant-color-border-secondary);
+  padding: 4px 4px 12px;
+}
+
+.title {
+  margin: 0 !important;
+}
+
+.alert {
+  margin-top: 12px;
+}
+
+.list {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.item {
+  cursor: pointer;
+  padding-inline: 8px !important;
+}
+
+.item:hover,
+.item:focus-visible {
+  background: var(--ant-color-fill-tertiary);
+}
+
+.unread {
+  background: var(--ant-color-primary-bg);
+}

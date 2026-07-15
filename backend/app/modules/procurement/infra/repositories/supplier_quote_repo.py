@@ -2,7 +2,7 @@
 Supplier Quote Repository
 """
 from typing import Optional, List
-from datetime import datetime, date
+from datetime import UTC, datetime, date
 from sqlalchemy import select, and_, desc, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
@@ -21,21 +21,27 @@ class SupplierQuoteRepository:
         quote = SupplierQuote(**quote_data)
         self.db.add(quote)
         await self.db.commit()
-        await self.db.refresh(quote)
-        return quote
+        populated_quote = await self.get_by_id(quote.id)
+        return populated_quote
     
     async def get_by_id(self, quote_id: int) -> Optional[SupplierQuote]:
         """Get quote by ID"""
         result = await self.db.execute(
             select(SupplierQuote)
-            .options(joinedload(SupplierQuote.supplier))
+            .options(
+                joinedload(SupplierQuote.supplier),
+                joinedload(SupplierQuote.rfq)
+            )
             .where(SupplierQuote.id == quote_id)
         )
         return result.scalar_one_or_none()
     
     async def get_quotes_for_rfq(self, rfq_id: int, status: Optional[SupplierQuoteStatusEnum] = None) -> List[SupplierQuote]:
         """Get all quotes for an RFQ"""
-        query = select(SupplierQuote).options(joinedload(SupplierQuote.supplier)).where(
+        query = select(SupplierQuote).options(
+            joinedload(SupplierQuote.supplier),
+            joinedload(SupplierQuote.rfq)
+        ).where(
             SupplierQuote.rfq_id == rfq_id
         )
         
@@ -73,10 +79,10 @@ class SupplierQuoteRepository:
             if hasattr(quote, key):
                 setattr(quote, key, value)
         
-        quote.updated_at = datetime.utcnow()
+        quote.updated_at = datetime.now(UTC)
         await self.db.commit()
-        await self.db.refresh(quote)
-        return quote
+        populated_quote = await self.get_by_id(quote_id)
+        return populated_quote
     
     async def delete(self, quote_id: int) -> bool:
         """Delete a quote"""
@@ -121,13 +127,13 @@ class SupplierQuoteRepository:
         
         quote.status = SupplierQuoteStatusEnum.ACCEPTED
         quote.is_awarded = True
-        quote.awarded_at = datetime.utcnow()
+        quote.awarded_at = datetime.now(UTC)
         quote.award_justification = justification
-        quote.updated_at = datetime.utcnow()
+        quote.updated_at = datetime.now(UTC)
         
         await self.db.commit()
-        await self.db.refresh(quote)
-        return quote
+        populated_quote = await self.get_by_id(quote_id)
+        return populated_quote
     
     async def reject_quote(self, quote_id: int) -> Optional[SupplierQuote]:
         """Mark a quote as rejected"""
@@ -136,8 +142,8 @@ class SupplierQuoteRepository:
             return None
         
         quote.status = SupplierQuoteStatusEnum.REJECTED
-        quote.updated_at = datetime.utcnow()
+        quote.updated_at = datetime.now(UTC)
         
         await self.db.commit()
-        await self.db.refresh(quote)
-        return quote
+        populated_quote = await self.get_by_id(quote_id)
+        return populated_quote

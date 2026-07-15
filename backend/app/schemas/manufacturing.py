@@ -1,7 +1,7 @@
 """
 Pydantic schemas for Manufacturing module
 """
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from typing import Optional, List
 from datetime import datetime, timedelta
 
@@ -25,8 +25,7 @@ class BOMItemResponse(BaseModel):
     component_name: Optional[str] = None
     quantity: int
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class BillOfMaterialCreate(BaseModel):
@@ -44,8 +43,7 @@ class BillOfMaterialResponse(BaseModel):
     updated_at: Optional[datetime] = None
     bom_items: List[BOMItemResponse] = []
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Manufacturing Order Schemas
@@ -76,8 +74,7 @@ class ManufacturingOrderResponse(BaseModel):
     scheduled_end: Optional[datetime] = None
     total_scheduled_duration_minutes: Optional[int] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Material Requisition Schemas
@@ -88,8 +85,7 @@ class MaterialRequisitionItemResponse(BaseModel):
     quantity: int
     status: MaterialRequisitionItemStatusEnum
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class MaterialRequisitionCreate(BaseModel):
@@ -107,8 +103,7 @@ class MaterialRequisitionResponse(BaseModel):
     updated_at: Optional[datetime] = None
     items: List[MaterialRequisitionItemResponse] = []
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ========== Production Scheduling Schemas ==========
@@ -143,8 +138,7 @@ class WorkCenterResponseNew(BaseModel):
     created_at: datetime
     updated_at: Optional[datetime] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Route Operation Schemas
@@ -166,8 +160,7 @@ class RouteOperationResponse(BaseModel):
     standard_time_minutes: int
     setup_time_minutes: int
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Operation Route Schemas
@@ -189,8 +182,7 @@ class OperationRouteResponse(BaseModel):
     created_at: datetime
     route_operations: List[RouteOperationResponse] = []
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Manufacturing Order Operation Schemas
@@ -219,5 +211,4 @@ class ManufacturingOrderOperationResponse(BaseModel):
     notes: Optional[str] = None
     blocking_reason: Optional[str] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

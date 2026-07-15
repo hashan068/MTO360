@@ -1,9 +1,10 @@
 import asyncio
 import os
-from app.config.database import init_db
 
 # Set env var for SQLite
 os.environ["DATABASE_URL"] = "sqlite+aiosqlite:///./db.sqlite3"
+
+from app.config.database import init_db
 
 async def main():
     print("Initializing database...")

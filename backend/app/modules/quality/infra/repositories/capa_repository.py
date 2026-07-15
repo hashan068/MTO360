@@ -2,7 +2,7 @@
 CAPA (Corrective Action) Repository - Infrastructure Layer
 """
 from typing import Optional, List, Dict, Any
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import and_, or_, func
 
@@ -92,7 +92,7 @@ class CAPARepository(CAPARepositoryProtocol):
         ).all()
         
         overdue_capas = []
-        today = datetime.utcnow().date()
+        today = datetime.now(UTC).date()
         
         for capa in all_open_capas:
             has_overdue = False
@@ -153,7 +153,7 @@ class CAPARepository(CAPARepositoryProtocol):
     
     def generate_capa_number(self) -> str:
         """Generate unique CAPA number: CAPA-YYYYMMDD-XXXX"""
-        today = datetime.utcnow().strftime("%Y%m%d")
+        today = datetime.now(UTC).strftime("%Y%m%d")
         prefix = f"CAPA-{today}"
         
         # Get the count of CAPAs created today

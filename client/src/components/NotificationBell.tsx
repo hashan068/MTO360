@@ -1,34 +1,25 @@
-import React, { useState } from 'react';
-import { Bell } from 'lucide-react';
+import { useState } from 'react';
+import { Badge, Button, Popover } from 'antd';
+import { AlertOutlined } from '@ant-design/icons';
 import { useNotifications } from '../hooks/useNotifications';
 import NotificationPanel from './NotificationPanel';
 
-const NotificationBell: React.FC = () => {
-  const { unreadCount } = useNotifications();
-  const [isOpen, setIsOpen] = useState(false);
+export default function NotificationBell() {
+  const notifications = useNotifications();
+  const [open, setOpen] = useState(false);
 
   return (
-    <div className="relative">
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-        aria-label="Notifications"
-      >
-        <Bell className="w-6 h-6 text-gray-600 dark:text-gray-300" />
-
-        {unreadCount > 0 && (
-          <span className="absolute top-0 right-0 flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-red-500 rounded-full">
-            {unreadCount > 99 ? '99+' : unreadCount}
-          </span>
-        )}
-      </button>
-
-      {isOpen && (
-        <NotificationPanel onClose={() => setIsOpen(false)} />
-      )}
-    </div>
+    <Popover
+      arrow={false}
+      content={<NotificationPanel controller={notifications} onClose={() => setOpen(false)} />}
+      open={open}
+      onOpenChange={setOpen}
+      placement="bottomRight"
+      trigger="click"
+    >
+      <Badge count={notifications.unreadCount} overflowCount={99} size="small">
+        <Button aria-label="Notifications" icon={<AlertOutlined />} type="text" />
+      </Badge>
+    </Popover>
   );
-};
-
-export default NotificationBell;
-
+}

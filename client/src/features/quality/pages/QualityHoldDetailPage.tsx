@@ -6,15 +6,13 @@ import { useReleaseHold } from '../hooks/useQualityMetrics'; // Using existing h
 import { QualityStatusBadge } from '../components/QualityStatusBadge';
 import dayjs from 'dayjs';
 
-// Note: We need a specific useQualityHold(id) hook, but for now we'll fetch list and find (or assume hook exists)
-// Let's assume we add useQualityHold to hooks/useQualityMetrics.ts or use axios directly for now to save a step
-import axios from 'axios';
+import api from '@/shared/api/client';
 import { useQuery } from '@tanstack/react-query';
 
 const useHoldDetail = (id: number) => useQuery({
   queryKey: ['quality', 'holds', id],
   queryFn: async () => {
-    const { data } = await axios.get(`/api/quality/holds/${id}`);
+    const { data } = await api.get(`/api/quality/holds/${id}`);
     return data;
   },
   enabled: !!id

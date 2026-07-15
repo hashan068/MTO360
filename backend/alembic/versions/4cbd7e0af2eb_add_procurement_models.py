@@ -10,6 +10,7 @@ from typing import Sequence, Union
 from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
+from app.config.migrations import skip_incremental_migration
 
 # revision identifiers, used by Alembic.
 revision: str = '4cbd7e0af2eb'
@@ -32,6 +33,8 @@ def _create_enum_if_missing(name: str, values: tuple[str, ...]) -> None:
 
 
 def upgrade() -> None:
+    if skip_incremental_migration(op.get_bind()):
+        return
     _create_enum_if_missing('rfqstatusenum', ('draft', 'sent', 'quotes_received', 'awarded', 'cancelled'))
     _create_enum_if_missing('quotestatusenum', ('pending', 'submitted', 'accepted', 'rejected'))
     _create_enum_if_missing('contractstatusenum', ('draft', 'active', 'expired', 'cancelled'))

@@ -1,30 +1,29 @@
-import { Card, Row, Col, Typography, Select, DatePicker } from 'antd';
+import { Card, Row, Col, Typography, Select, DatePicker, Empty } from 'antd';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line, ComposedChart } from 'recharts';
-import { useQualityDashboard } from '../hooks/useQualityMetrics';
+import { useQualityDashboard, useQualityTrend } from '../hooks/useQualityMetrics';
 
 const { RangePicker } = DatePicker;
 
 const QualityAnalyticsPage = () => {
   const { data, isLoading } = useQualityDashboard(30);
+  const { data: fpyTrend = [], isLoading: loadingFpy } = useQualityTrend('fpy');
+  const { data: defectTrend = [], isLoading: loadingDefects } = useQualityTrend('defect_rate');
 
-  // Mock data for charts (since API might not return exact shape yet)
-  const trendData = data?.trends || [
-    { date: '2023-10-01', fpy: 92, defects: 5 },
-    { date: '2023-10-02', fpy: 94, defects: 3 },
-    { date: '2023-10-03', fpy: 91, defects: 6 },
-    { date: '2023-10-04', fpy: 95, defects: 2 },
-    { date: '2023-10-05', fpy: 96, defects: 2 },
-    { date: '2023-10-06', fpy: 93, defects: 4 },
-    { date: '2023-10-07', fpy: 97, defects: 1 },
-  ];
-
-  const paretoData = [
-    { name: 'Dimensional', count: 45, cumulative: 45 },
-    { name: 'Visual', count: 25, cumulative: 70 },
-    { name: 'Material', count: 15, cumulative: 85 },
-    { name: 'Assembly', count: 10, cumulative: 95 },
-    { name: 'Other', count: 5, cumulative: 100 },
-  ];
+  const fpyData = fpyTrend.map((point) => ({ date: point.date, fpy: point.value }));
+  const defectData = defectTrend.map((point) => ({ date: point.date, defects: point.value }));
+  const defectBreakdown = data?.trends?.defect_breakdown ?? {};
+  const defectTotal = Object.values(defectBreakdown).reduce((sum, value) => sum + Number(value || 0), 0);
+  let cumulativeCount = 0;
+  const paretoData = Object.entries(defectBreakdown)
+    .map(([name, count]) => ({ name, count: Number(count) || 0 }))
+    .sort((left, right) => right.count - left.count)
+    .map((item) => {
+      cumulativeCount += item.count;
+      return {
+        ...item,
+        cumulative: defectTotal > 0 ? (cumulativeCount / defectTotal) * 100 : 0,
+      };
+    });
 
   return (
     <div className="p-6 space-y-6">
@@ -45,10 +44,11 @@ const QualityAnalyticsPage = () => {
 
       <Row gutter={[24, 24]}>
         <Col xs={24} lg={12}>
-          <Card title="First Pass Yield Trend" loading={isLoading}>
-            <div className="h-80">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={trendData}>
+          <Card title="First Pass Yield Trend" loading={isLoading || loadingFpy}>
+            {fpyData.length === 0 ? <Empty description="No yield trend data available" /> : (
+            <div className="h-80 min-h-80 min-w-0 w-full">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={320}>
+                <LineChart data={fpyData} accessibilityLayer>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="date" />
                   <YAxis domain={[80, 100]} />
@@ -58,14 +58,16 @@ const QualityAnalyticsPage = () => {
                 </LineChart>
               </ResponsiveContainer>
             </div>
+            )}
           </Card>
         </Col>
 
         <Col xs={24} lg={12}>
-          <Card title="Defect Rate Trend" loading={isLoading}>
-            <div className="h-80">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={trendData}>
+          <Card title="Defect Rate Trend" loading={isLoading || loadingDefects}>
+            {defectData.length === 0 ? <Empty description="No defect trend data available" /> : (
+            <div className="h-80 min-h-80 min-w-0 w-full">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={320}>
+                <BarChart data={defectData} accessibilityLayer>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="date" />
                   <YAxis />
@@ -75,14 +77,16 @@ const QualityAnalyticsPage = () => {
                 </BarChart>
               </ResponsiveContainer>
             </div>
+            )}
           </Card>
         </Col>
 
         <Col xs={24}>
           <Card title="Defect Pareto Analysis" loading={isLoading}>
-            <div className="h-96">
-              <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={paretoData}>
+            {paretoData.length === 0 ? <Empty description="No defect breakdown data available" /> : (
+            <div className="h-96 min-h-96 min-w-0 w-full">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={384}>
+                <ComposedChart data={paretoData} accessibilityLayer>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="name" />
                   <YAxis yAxisId="left" />
@@ -94,6 +98,7 @@ const QualityAnalyticsPage = () => {
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
+            )}
           </Card>
         </Col>
       </Row>

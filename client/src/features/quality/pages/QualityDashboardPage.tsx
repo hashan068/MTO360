@@ -1,12 +1,15 @@
 import { Row, Col, Typography, Button, Alert } from 'antd';
 import { ReloadOutlined, WarningOutlined, CheckCircleOutlined, DollarOutlined, StopOutlined } from '@ant-design/icons';
-import { useQualityDashboard } from '../hooks/useQualityMetrics';
+import { useActiveHolds, useOverdueNCRs, useQualityDashboard, useRecentDefects } from '../hooks/useQualityMetrics';
 import { QualityMetricsCard } from '../components/QualityMetricsCard';
 import { RecentDefectsList } from '../components/RecentDefectsList';
 import { ActiveHoldsTable } from '../components/ActiveHoldsTable';
 
 const QualityDashboardPage = () => {
   const { data, isLoading, refetch, isError } = useQualityDashboard();
+  const { data: activeHolds = [], isLoading: holdsLoading } = useActiveHolds();
+  const { data: recentDefects = [], isLoading: defectsLoading } = useRecentDefects();
+  const { data: overdueNcrs = [] } = useOverdueNCRs();
 
   if (isError) {
     return (
@@ -20,7 +23,7 @@ const QualityDashboardPage = () => {
     );
   }
 
-  const metrics = data?.metrics;
+  const metrics = data?.summary;
 
   return (
     <div className="p-6 space-y-6">
@@ -83,7 +86,7 @@ const QualityDashboardPage = () => {
         {/* Left Column: Charts & Tables */}
         <Col xs={24} lg={16} className="space-y-6">
           {/* Active Holds */}
-          <ActiveHoldsTable holds={data?.active_holds || []} loading={isLoading} />
+          <ActiveHoldsTable holds={activeHolds} loading={isLoading || holdsLoading} />
 
           {/* Placeholder for Trend Chart (Phase 9C) */}
           <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-100 h-64 flex items-center justify-center text-gray-400">
@@ -94,13 +97,13 @@ const QualityDashboardPage = () => {
         {/* Right Column: Lists & Alerts */}
         <Col xs={24} lg={8} className="space-y-6">
           {/* Recent Defects */}
-          <RecentDefectsList defects={data?.recent_defects || []} loading={isLoading} />
+          <RecentDefectsList defects={recentDefects} loading={isLoading || defectsLoading} />
 
           {/* Overdue NCRs Alert */}
-          {data?.overdue_ncrs && data.overdue_ncrs.length > 0 && (
+          {overdueNcrs.length > 0 && (
             <Alert
               message="Overdue NCRs"
-              description={`${data.overdue_ncrs.length} Non-Conformance Reports are overdue.`}
+              description={`${overdueNcrs.length} Non-Conformance Reports are overdue.`}
               type="error"
               showIcon
               action={

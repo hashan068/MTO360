@@ -161,7 +161,7 @@ async def submit_quote(
 @router.get("/{rfq_id}/quotes/compare", response_model=QuoteComparisonResponse)
 async def compare_quotes(
     rfq_id: int,
-    sort_by: str = Query("price", regex="^(price|lead_time|score)$"),
+    sort_by: str = Query("price", pattern="^(price|lead_time|score)$"),
     db: AsyncSession = Depends(get_db),
 ):
     """

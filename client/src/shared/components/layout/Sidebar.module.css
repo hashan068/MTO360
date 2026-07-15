@@ -1,0 +1,13 @@
+.desktop { position: sticky !important; top: 0; height: 100vh; overflow: auto; background: #102238 !important; }
+.inner { height: 100%; display: flex; flex-direction: column; color: #fff; background: #102238; }
+.brand { min-height: 68px; display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid rgba(255,255,255,.1); overflow: hidden; }
+.brand > span:last-child { min-width: 130px; display: grid; }
+.brand strong { color: #fff; font-size: 16px; }
+.brand small { color: rgba(255,255,255,.5); font-size: 11px; }
+.logo { width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center; color: #83e4ef; border: 1px solid rgba(131,228,239,.2); border-radius: 9px; background: rgba(50,190,210,.14); font-size: 18px; }
+.menu { flex: 1; padding-top: 10px; background: transparent !important; border: 0 !important; }
+.trigger { padding: 10px; border-top: 1px solid rgba(255,255,255,.1); }
+.trigger button { color: rgba(255,255,255,.72); }
+.trigger button:hover { color: #fff !important; background: rgba(255,255,255,.08) !important; }
+.mobile :global(.ant-drawer-content) { background: #102238; }
+@media (max-width: 991px) { .desktop { display: none; } }

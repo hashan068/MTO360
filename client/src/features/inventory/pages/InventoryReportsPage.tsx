@@ -1,12 +1,12 @@
 import { BarChartOutlined, CloudDownloadOutlined } from '@ant-design/icons';
-import { App as AntdApp, Button, Card, Col, Row, Statistic, Typography } from 'antd';
+import { App as UIApp, Button, Card, Col, Row, Statistic, Typography } from 'antd';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { saveAs } from 'file-saver';
 import { componentsApi, downloadInventoryReport, purchaseRequisitionsApi } from '@/features/inventory/api';
 import type { Component, PurchaseRequisition } from '@/features/inventory/types';
 
 const InventoryReportsPage = () => {
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
 
   const { data: components = [] } = useQuery<Component[]>({
     queryKey: ['inventory', 'components', 'reports'],

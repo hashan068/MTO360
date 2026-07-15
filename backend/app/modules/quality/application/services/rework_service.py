@@ -3,7 +3,7 @@ Rework Operation Service - Application Layer
 Business logic for rework management
 """
 from typing import Optional, List, Dict, Any
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 from sqlalchemy.orm import Session
 
@@ -124,7 +124,7 @@ class ReworkService:
         return self.rework_repo.update(
             rework_id,
             status='in_progress',
-            actual_start=datetime.utcnow(),
+            actual_start=datetime.now(UTC),
             assigned_operator_id=data.assigned_operator_id
         )
     
@@ -151,7 +151,7 @@ class ReworkService:
         return self.rework_repo.update(
             rework_id,
             status='completed',
-            actual_end=datetime.utcnow(),
+            actual_end=datetime.now(UTC),
             actual_duration_minutes=data.actual_duration_minutes,
             notes=data.notes,
             re_inspection_result_id=data.re_inspection_result_id

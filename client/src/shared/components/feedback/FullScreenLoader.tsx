@@ -1,14 +1,5 @@
-import { Spin } from 'antd';
+import styles from './FullScreenLoader.module.css';
 
-interface FullScreenLoaderProps {
-  message?: string;
+export default function FullScreenLoader({ message = 'Loading workspace…' }: { message?: string }) {
+  return <main role="status" className={styles.screen}><span className={styles.spinner} aria-hidden="true" /><span>{message}</span></main>;
 }
-
-const FullScreenLoader = ({ message = 'Loading application...' }: FullScreenLoaderProps) => (
-  <Spin size="large" tip={message} style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-    <div style={{ minHeight: '100vh' }} />
-  </Spin>
-);
-
-export default FullScreenLoader;
-

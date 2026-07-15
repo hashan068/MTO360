@@ -1,0 +1,13 @@
+.page { width: 100%; }
+.cardTitle { margin: 0 !important; }
+.lines { margin-top: 24px; }
+.actionIcon { color: var(--ant-color-primary); font-size: 28px; }
+.entities { margin-top: 20px; }
+.success { color: var(--ant-color-success); }
+.danger { color: var(--ant-color-error); }
+.warning { color: var(--ant-color-warning); }
+.mobileAction { display: none; }
+@media (max-width: 575px) {
+  .desktopAction { display: none; }
+  .mobileAction { background: color-mix(in srgb, var(--ant-color-bg-container) 95%, transparent); border-top: 1px solid var(--ant-color-border-secondary); bottom: 0; display: block; inset-inline: 0; padding: 12px; position: fixed; z-index: 100; }
+}

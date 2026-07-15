@@ -1,6 +1,6 @@
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import {
-  App as AntdApp,
+  App as UIApp,
   Button,
   Card,
   Drawer,
@@ -11,7 +11,7 @@ import {
   Tag,
   Typography,
 } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType as ColumnsType } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -22,7 +22,7 @@ import { useApiMutation } from '@/shared/hooks/useApiMutation';
 import { formatCurrency } from '@/shared/utils/format';
 
 const ComponentsPage = () => {
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedComponent, setSelectedComponent] = useState<Component | null>(null);

@@ -1,7 +1,7 @@
 """
 Pydantic schemas for Sales module
 """
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from typing import Optional, List
 from datetime import datetime, date
 from decimal import Decimal
@@ -39,8 +39,7 @@ class CustomerResponse(CustomerBase):
     created_at: datetime
     updated_at: Optional[datetime] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Product Schemas
@@ -75,6 +74,8 @@ class ProductUpdate(BaseModel):
 
 
 class ProductResponse(ProductBase):
+    model_config = ConfigDict(from_attributes=True, protected_namespaces=())
+
     id: int
     name: str
     model_number: str
@@ -83,10 +84,6 @@ class ProductResponse(ProductBase):
     created_at: datetime
     updated_at: Optional[datetime] = None
     
-    class Config:
-        from_attributes = True
-
-
 # RFQ Schemas
 class RFQItemCreate(BaseModel):
     product_id: int
@@ -114,8 +111,7 @@ class RFQItemResponse(BaseModel):
     quantity: int
     unit_price: Decimal
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class RFQCreate(BaseModel):
@@ -143,8 +139,7 @@ class RFQResponse(BaseModel):
     updated_at: Optional[datetime] = None
     items: List[RFQItemResponse] = []
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # RFQ Summary Schema (for nested references)
@@ -155,8 +150,14 @@ class RFQSummary(BaseModel):
     due_date: Optional[datetime] = None
     created_at: datetime
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
+
+
+# RFQ Update Schema
+class RFQUpdate(BaseModel):
+    status: Optional[RFQStatusEnum] = None
+    due_date: Optional[datetime] = None
+    description: Optional[str] = None
 
 
 # RFQ Conversion Schema
@@ -201,8 +202,7 @@ class QuotationItemResponse(BaseModel):
     quantity: int
     unit_price: Decimal
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class QuotationCreate(BaseModel):
@@ -245,9 +245,10 @@ class QuotationResponse(BaseModel):
     email_sent_count: int = 0
     email_history: Optional[List[dict]] = None
     quotation_items: List[QuotationItemResponse] = []
+    can_edit: bool = True
+    is_expired: bool = False
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Quotation Summary Schema (for nested references)
@@ -259,8 +260,7 @@ class QuotationSummary(BaseModel):
     total_amount: Decimal
     status: QuotationStatusEnum
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Quotation Status Update Schema
@@ -297,8 +297,7 @@ class SalesOrderItemResponse(BaseModel):
     quantity: int
     price: Decimal
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class SalesOrderCreate(BaseModel):
@@ -325,9 +324,16 @@ class SalesOrderResponse(BaseModel):
     created_at_date: Optional[date] = None
     updated_at: Optional[datetime] = None
     order_items: List[SalesOrderItemResponse] = []
+    can_edit: bool = True
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
+
+
+class SalesOrderPage(BaseModel):
+    items: List[SalesOrderResponse]
+    total: int
+    page: int
+    page_size: int
 
 
 # Sales Order Summary Schema (for nested references)
@@ -339,8 +345,7 @@ class SalesOrderSummary(BaseModel):
     status: SalesOrderStatusEnum
     created_at: datetime
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Sales Order Status Update Schema
@@ -348,6 +353,13 @@ class SalesOrderStatusUpdate(BaseModel):
     status: SalesOrderStatusEnum
     notes: Optional[str] = None
 
+
+# Quotation Update Schema
+class QuotationUpdate(BaseModel):
+    customer_id: Optional[int] = None
+    date: Optional[date] = None
+    expiration_date: Optional[date] = None
+    invoicing_and_shipping_address: Optional[str] = None
 
 
 # Update forward references

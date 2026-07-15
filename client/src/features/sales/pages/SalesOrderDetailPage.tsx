@@ -1,194 +1,138 @@
-import { ArrowLeftOutlined, EditOutlined } from '@ant-design/icons';
-import {
-  App as AntdApp,
-  Button,
-  Card,
-  Descriptions,
-  Select,
-  Space,
-  Spin,
-  Typography,
-} from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import dayjs from 'dayjs';
-import { salesOrdersApi } from '@/features/sales/api';
-import type { SalesOrder, SalesOrderStatus } from '@/features/sales/types';
-import { formatCurrency } from '@/shared/utils/format';
-import { StatusBadge } from '@/features/sales/components/StatusBadge';
-import { DocumentLink } from '@/features/sales/components/DocumentLink';
-import { LineItemsTable } from '@/features/sales/components/LineItemsTable';
-import { DocumentBreadcrumb } from '@/features/sales/components/DocumentBreadcrumb';
-import ProductionScheduleCard from '@/components/ProductionScheduleCard';
+import { Alert, App as AntApp, Button, Card, Col, Descriptions, Empty, Flex, List, Result, Row, Skeleton, Space, Steps, Table, Tabs, Tag, Typography } from 'antd';
+import { AlertOutlined, ArrowLeftOutlined, ArrowRightOutlined, BuildOutlined, CheckCircleOutlined, ClockCircleOutlined, WarningOutlined } from '@ant-design/icons';
+import { getSalesOrderLifecycle, salesOrdersApi } from '@/features/sales/api';
+import type { SalesOrderStatus } from '@/features/sales/types';
+import type { LifecycleStage } from '@/features/sales/types/lifecycle';
+import { PageHeader } from '@/shared/components/PageHeader';
+import { StatusBadge } from '@/shared/components/StatusBadge';
+import { formatCurrency, formatDate } from '@/shared/lib/utils';
+import styles from './SalesOrderDetailPage.module.css';
 
-const { Title, Text } = Typography;
+const tabs = ['Overview', 'Lifecycle', 'Production', 'Quality', 'Activity'] as const;
+type Tab = typeof tabs[number];
 
-const SalesOrderDetailPage = () => {
-  const { id } = useParams<{ id: string }>();
+function LifecycleRail({ stages }: { stages: LifecycleStage[] }) {
+  return (
+    <Steps
+      current={Math.max(0, stages.findIndex((stage) => stage.state === 'current' || stage.state === 'blocked'))}
+      items={stages.map((stage) => ({
+        title: stage.label,
+        description: stage.summary || stage.status.replaceAll('_', ' '),
+        status: stage.state === 'complete' ? 'finish' : stage.state === 'blocked' ? 'error' : stage.state === 'current' ? 'process' : 'wait',
+      }))}
+      responsive
+      size="small"
+    />
+  );
+}
+
+export default function SalesOrderDetailPage() {
+  const orderId = Number(useParams<{ id: string }>().id);
   const navigate = useNavigate();
-  const { message } = AntdApp.useApp();
   const queryClient = useQueryClient();
-
-  const {
-    data: salesOrder,
-    isLoading,
-    error,
-  } = useQuery<SalesOrder>({
-    queryKey: ['sales', 'orders', id],
-    queryFn: () => salesOrdersApi.retrieve(Number(id)),
-    enabled: !!id,
-  });
-
-  const updateStatusMutation = useMutation({
-    mutationFn: ({ orderId, status }: { orderId: number; status: SalesOrderStatus }) =>
-      salesOrdersApi.updateStatus(orderId, { status }),
-    onSuccess: () => {
-      message.success('Sales order status updated');
-      queryClient.invalidateQueries({ queryKey: ['sales', 'orders', id] });
-      queryClient.invalidateQueries({ queryKey: ['sales', 'orders', 'list'] });
+  const { message } = AntApp.useApp();
+  const [tab, setTab] = useState<Tab>('Overview');
+  const orderQuery = useQuery({ queryKey: ['sales', 'orders', 'detail', orderId], queryFn: () => salesOrdersApi.retrieve(orderId), enabled: orderId > 0 });
+  const lifecycleQuery = useQuery({ queryKey: ['sales', 'orders', orderId, 'lifecycle'], queryFn: () => getSalesOrderLifecycle(orderId), enabled: orderId > 0 });
+  const statusMutation = useMutation({
+    mutationFn: (status: SalesOrderStatus) => salesOrdersApi.updateStatus(orderId, { status }),
+    onSuccess: async () => {
+      void message.success('Order status updated');
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['sales', 'orders'] }),
+        queryClient.invalidateQueries({ queryKey: ['sales', 'orders', orderId, 'lifecycle'] }),
+      ]);
     },
-    onError: (error: any) => {
-      const errorMessage = error?.response?.data?.detail || 'Failed to update status';
-      message.error(errorMessage);
-    },
+    onError: () => void message.error('The order could not be updated'),
   });
+  const order = orderQuery.data;
+  const lifecycle = lifecycleQuery.data;
+  const productionStages = lifecycle?.stages.filter((stage) => ['manufacturing', 'operations'].includes(stage.key)) ?? [];
+  const nextAction = lifecycle?.next_actions[0];
+  const orderValue = useMemo(() => order?.order_items.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0) ?? 0, [order]);
 
-  if (isLoading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', padding: '48px' }}>
-        <Spin size="large" />
-      </div>
-    );
-  }
-
-  if (error || !salesOrder) {
-    return (
-      <Card>
-        <Text type="danger">Failed to load sales order details</Text>
-      </Card>
-    );
-  }
-
-  const handleStatusChange = (newStatus: SalesOrderStatus) => {
-    updateStatusMutation.mutate({ orderId: salesOrder.id, status: newStatus });
+  const executeNext = () => {
+    if (!nextAction) return;
+    if (nextAction.key === 'confirm_order') statusMutation.mutate('confirmed');
+    else if (nextAction.key === 'complete_order') statusMutation.mutate('ready_to_ship');
+    else if (nextAction.key === 'release_to_production') navigate(`/manufacturing/orders?sales_order=${orderId}`);
+    else if (nextAction.key === 'schedule_operations') navigate('/manufacturing/scheduler');
+    else if (nextAction.key === 'review_quality_hold') { setTab('Quality'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   };
 
-  const getAvailableStatusTransitions = (currentStatus: SalesOrderStatus): SalesOrderStatus[] => {
-    const transitions: Record<SalesOrderStatus, SalesOrderStatus[]> = {
-      pending: ['confirmed', 'cancelled'],
-      confirmed: ['processing', 'cancelled'],
-      processing: ['in_production', 'cancelled'],
-      in_production: ['ready_for_delivery', 'cancelled'],
-      ready_for_delivery: ['delivered', 'cancelled'],
-      delivered: [],
-      cancelled: [],
-    };
-    return transitions[currentStatus] || [];
-  };
+  if (orderQuery.isLoading || lifecycleQuery.isLoading) return <Space direction="vertical" size="large" className={styles.page}><Skeleton active /><Skeleton active /><Skeleton active /></Space>;
+  if (!order || !lifecycle) return <Result status="error" title="This sales order could not be loaded" extra={<Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/sales/orders')}>Back to orders</Button>} />;
 
-  const availableStatuses = getAvailableStatusTransitions(salesOrder.status);
-  const canUpdateStatus = availableStatuses.length > 0;
+  const overview = (
+    <Row gutter={[20, 20]}>
+      <Col xs={24} xl={17}>
+        <Card title="Commercial overview">
+          <Descriptions bordered column={{ xs: 1, sm: 2, lg: 4 }} size="small" items={[
+            { key: 'customer', label: 'Customer', children: lifecycle.customer },
+            { key: 'due', label: 'Due date', children: formatDate(lifecycle.due_date) },
+            { key: 'value', label: 'Order value', children: formatCurrency(orderValue || order.total_amount) },
+            { key: 'source', label: 'Source', children: order.quotation_reference ? `QUO-${order.quotation_reference.id}` : 'Direct order' },
+          ]} />
+          <Table
+            className={styles.lines}
+            dataSource={order.order_items}
+            pagination={false}
+            rowKey="id"
+            scroll={{ x: 620 }}
+            columns={[
+              { title: 'Product', key: 'product', render: (_, item) => <div><Typography.Text strong>{item.product_name || `Product ${item.product_id}`}</Typography.Text><br /><Typography.Text type="secondary">#{item.product_id}</Typography.Text></div> },
+              { title: 'Quantity', dataIndex: 'quantity', align: 'right' },
+              { title: 'Unit price', dataIndex: 'price', align: 'right', render: (value) => formatCurrency(value) },
+              { title: 'Line total', key: 'total', align: 'right', render: (_, item) => <Typography.Text strong>{formatCurrency(Number(item.price) * item.quantity)}</Typography.Text> },
+            ]}
+          />
+        </Card>
+      </Col>
+      <Col xs={24} xl={7}>
+        <Card title="Next permitted action">
+          {nextAction ? <Space direction="vertical" size="middle" className={styles.page}><ArrowRightOutlined className={styles.actionIcon} /><Typography.Text strong>{nextAction.label}</Typography.Text><Typography.Text type="secondary">Advance {nextAction.entity.reference} without leaving the traceable workflow.</Typography.Text><Button block loading={statusMutation.isPending} onClick={executeNext} type="primary">{nextAction.label}</Button></Space> : <Empty image={<CheckCircleOutlined />} description="No action required for your role." />}
+        </Card>
+      </Col>
+    </Row>
+  );
+
+  const linkedLifecycle = (
+    <Card title={<Typography.Title level={3} className={styles.cardTitle}>Linked lifecycle</Typography.Title>}>
+      <List dataSource={lifecycle.stages} renderItem={(stage) => (
+        <List.Item extra={<Flex gap="small" wrap><StatusBadge status={stage.status} />{stage.entities.map((entity) => <Tag key={`${entity.type}-${entity.id}`}>{entity.reference}</Tag>)}</Flex>}>
+          <List.Item.Meta avatar={stage.state === 'complete' ? <CheckCircleOutlined className={styles.success} /> : stage.state === 'blocked' ? <WarningOutlined className={styles.danger} /> : <ClockCircleOutlined />} title={stage.label} description={stage.summary || formatDate(stage.timestamp)} />
+        </List.Item>
+      )} />
+    </Card>
+  );
+
+  const production = (
+    <Row gutter={[20, 20]}>{productionStages.map((stage) => <Col xs={24} lg={12} key={stage.key}><Card title={<Space><BuildOutlined />{stage.label}</Space>}><Typography.Paragraph type="secondary">{stage.summary || 'Production handoff status'}</Typography.Paragraph><Flex justify="space-between"><StatusBadge status={stage.status} /><Typography.Text type="secondary">{stage.owner || 'Unassigned'}</Typography.Text></Flex><Flex className={styles.entities} gap="small" wrap>{stage.entities.map((entity) => <Tag key={entity.id}>{entity.reference}</Tag>)}</Flex></Card></Col>)}</Row>
+  );
+
+  const quality = (
+    <Card title={<Typography.Title level={3} className={styles.cardTitle}>Quality evidence and holds</Typography.Title>}>
+      {lifecycle.exceptions.length === 0 ? <Empty image={<CheckCircleOutlined />} description="No open quality exceptions." /> : <List dataSource={lifecycle.exceptions} renderItem={(exception) => <List.Item extra={exception.entity ? <Tag>{exception.entity.reference}</Tag> : null}><List.Item.Meta avatar={<WarningOutlined className={exception.severity === 'critical' ? styles.danger : styles.warning} />} title={exception.message} description={`${exception.kind} · ${exception.severity}`} /></List.Item>} />}
+    </Card>
+  );
+
+  const activity = (
+    <Card title="Order activity">
+      <List dataSource={lifecycle.stages.filter((stage) => stage.timestamp)} renderItem={(stage) => <List.Item><List.Item.Meta avatar={<ClockCircleOutlined />} title={stage.label} description={`${formatDate(stage.timestamp)} · ${stage.status.replaceAll('_', ' ')}`} /></List.Item>} />
+    </Card>
+  );
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      <DocumentBreadcrumb
-        rfq={salesOrder.rfq_reference}
-        quotation={salesOrder.quotation_reference}
-        salesOrder={{
-          id: salesOrder.id,
-          status: salesOrder.status,
-          customer_id: salesOrder.customer_id,
-          customer_name: salesOrder.customer_name,
-          total_amount: salesOrder.total_amount,
-          created_at: salesOrder.created_at_date || ''
-        }}
-        currentPage="sales_order"
-      />
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Space>
-          <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/sales/orders')}>
-            Back
-          </Button>
-          <Title level={3} style={{ margin: 0 }}>
-            Sales Order SO-{salesOrder.id}
-          </Title>
-          <StatusBadge status={salesOrder.status} />
-        </Space>
-        <Space>
-          <Button
-            icon={<EditOutlined />}
-            disabled={!salesOrder.can_edit}
-            title={!salesOrder.can_edit ? `Cannot edit sales order with status "${salesOrder.status}"` : undefined}
-            onClick={() => message.info('Edit functionality coming soon')}
-          >
-            Edit
-          </Button>
-        </Space>
-      </div>
-
-      <Card title="Order Information">
-        <Descriptions column={2}>
-          <Descriptions.Item label="Order ID">SO-{salesOrder.id}</Descriptions.Item>
-          <Descriptions.Item label="Status">
-            <Space>
-              <StatusBadge status={salesOrder.status} />
-              {canUpdateStatus && (
-                <Select
-                  placeholder="Update status"
-                  style={{ width: 200 }}
-                  onChange={handleStatusChange}
-                  loading={updateStatusMutation.isPending}
-                  options={availableStatuses.map((status) => ({
-                    label: status.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
-                    value: status,
-                  }))}
-                />
-              )}
-            </Space>
-          </Descriptions.Item>
-          <Descriptions.Item label="Customer">{salesOrder.customer_name || 'N/A'}</Descriptions.Item>
-          <Descriptions.Item label="Total Amount">{formatCurrency(salesOrder.total_amount)}</Descriptions.Item>
-          <Descriptions.Item label="Order Date">
-            {salesOrder.created_at_date ? dayjs(salesOrder.created_at_date).format('MMMM D, YYYY') : 'N/A'}
-          </Descriptions.Item>
-          <Descriptions.Item label="Delivery Date">
-            {salesOrder.delivery_date ? dayjs(salesOrder.delivery_date).format('MMMM D, YYYY h:mm A') : 'Not delivered'}
-          </Descriptions.Item>
-          <Descriptions.Item label="Source Quotation" span={2}>
-            {salesOrder.quotation_reference ? (
-              <DocumentLink type="quotation" id={salesOrder.quotation_reference.id} />
-            ) : (
-              <Text type="secondary">Direct order (no quotation)</Text>
-            )}
-          </Descriptions.Item>
-          {salesOrder.rfq_reference && (
-            <Descriptions.Item label="Source RFQ" span={2}>
-              <DocumentLink type="rfq" id={salesOrder.rfq_reference.id} />
-            </Descriptions.Item>
-          )}
-          <Descriptions.Item label="Can Edit">
-            {salesOrder.can_edit ? (
-              <Text type="success">Yes</Text>
-            ) : (
-              <Text type="secondary">No (locked due to status)</Text>
-            )}
-          </Descriptions.Item>
-        </Descriptions>
-      </Card>
-
-      <Card title="Line Items">
-        <LineItemsTable
-          items={salesOrder.order_items.map(item => ({
-            ...item,
-            unit_price: item.price,
-          }))}
-        />
-      </Card>
-
-      <ProductionScheduleCard salesOrderId={salesOrder.id} />
-    </div>
+    <Space direction="vertical" size="large" className={styles.page}>
+      <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/sales/orders')} type="text">Sales orders</Button>
+      <PageHeader eyebrow="Order workspace" title={`SO-${String(order.id).padStart(5, '0')}`} description={`${lifecycle.customer} · Created ${formatDate(order.created_at_date || order.created_at)}`} actions={<Flex gap="small" align="center"><StatusBadge status={order.status} />{nextAction && <Button className={styles.desktopAction} loading={statusMutation.isPending} onClick={executeNext} type="primary">{nextAction.label} <ArrowRightOutlined /></Button>}</Flex>} />
+      {lifecycle.blockers.length > 0 && <Alert icon={<AlertOutlined />} showIcon type="error" message={`${lifecycle.blockers.length} blocker${lifecycle.blockers.length === 1 ? '' : 's'} require attention`} description={<ul>{lifecycle.blockers.slice(0, 3).map((blocker, index) => <li key={`${blocker.message}-${index}`}>{blocker.message}</li>)}</ul>} />}
+      <Card><LifecycleRail stages={lifecycle.stages} /></Card>
+      <Tabs activeKey={tab} onChange={(key: string) => setTab(key as Tab)} items={tabs.map((item) => ({ key: item, label: item, children: item === 'Overview' ? overview : item === 'Lifecycle' ? linkedLifecycle : item === 'Production' ? production : item === 'Quality' ? quality : activity }))} />
+      {nextAction && <div className={styles.mobileAction}><Button block loading={statusMutation.isPending} onClick={executeNext} type="primary">{nextAction.label} <ArrowRightOutlined /></Button></div>}
+    </Space>
   );
-};
-
-export default SalesOrderDetailPage;
-
+}

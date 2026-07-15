@@ -1,6 +1,6 @@
 import { EditOutlined, PlusOutlined } from '@ant-design/icons';
 import {
-  App as AntdApp,
+  App as UIApp,
   Button,
   Card,
   Drawer,
@@ -12,9 +12,9 @@ import {
   Tag,
   Typography,
 } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType as ColumnsType } from 'antd';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { customersApi } from '@/features/sales/api';
 import type { Customer, CustomerCreatePayload, CustomerUpdatePayload } from '@/features/sales/types';
 
@@ -23,7 +23,7 @@ interface CustomerFormValues extends CustomerCreatePayload {}
 type Mode = 'create' | 'edit';
 
 const CustomersPage = () => {
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
   const [drawerMode, setDrawerMode] = useState<Mode>('create');
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
   const [isDrawerOpen, setDrawerOpen] = useState(false);
@@ -64,7 +64,7 @@ const CustomersPage = () => {
     setDrawerOpen(true);
   };
 
-  const openEditDrawer = (customer: Customer) => {
+  const openEditDrawer = useCallback((customer: Customer) => {
     setDrawerMode('edit');
     setEditingCustomer(customer);
     form.setFieldsValue({
@@ -77,7 +77,7 @@ const CustomersPage = () => {
       notes: customer.notes ?? '',
     });
     setDrawerOpen(true);
-  };
+  }, [form]);
 
   const handleSubmit = (values: CustomerFormValues) => {
     const payload = { ...values, notes: values.notes ?? '' };
@@ -123,7 +123,7 @@ const CustomersPage = () => {
         ),
       },
     ],
-    []
+    [openEditDrawer]
   );
 
   return (

@@ -1,7 +1,7 @@
 /**
  * Procurement API Client
  */
-import axios from 'axios';
+import api from '@/shared/api/client';
 import type {
   SupplierRanking,
   SupplierPerformance,
@@ -17,24 +17,6 @@ import type {
   BudgetTracking,
   ProcurementBudget,
 } from '../types';
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || '';
-
-const api = axios.create({
-  baseURL: API_BASE_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-});
-
-// Add auth token to requests
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
 
 // ============================================================================
 // Phase 1: Supplier Performance

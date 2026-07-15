@@ -11,6 +11,7 @@ from app.middleware.auth import get_current_user_id
 from app.schemas.sales import (
     RFQCreate,
     RFQResponse,
+    RFQUpdate,
     ConvertRFQToQuotationRequest,
     QuotationResponse,
     QuotationSummary,
@@ -86,6 +87,36 @@ async def create_rfq(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="An error occurred while creating the RFQ"
+        )
+@router.put("/{rfq_id}", response_model=RFQResponse)
+async def update_rfq(
+    rfq_id: int,
+    data: RFQUpdate,
+    db: AsyncSession = Depends(get_db),
+    user_id: int = Depends(get_current_user_id),
+):
+    """Update RFQ"""
+    service = RFQService(db)
+    try:
+        rfq = await service.update_rfq(
+            rfq_id=rfq_id,
+            **data.model_dump(exclude_unset=True)
+        )
+        if not rfq:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="RFQ not found")
+        logger.info(f"Updated RFQ {rfq_id} by user {user_id}")
+        return rfq
+    except DocumentNotFoundError as e:
+        logger.warning(f"RFQ {rfq_id} not found for update")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    except InvalidStatusTransitionError as e:
+        logger.warning(f"Invalid status transition for RFQ {rfq_id}: {str(e)}")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    except Exception as e:
+        logger.error(f"Error updating RFQ {rfq_id}: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="An error occurred while updating the RFQ"
         )
 
 

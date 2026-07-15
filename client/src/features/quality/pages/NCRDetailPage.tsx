@@ -6,8 +6,6 @@ import { useNCR, useStartInvestigation, useApproveNCR, useCloseNCR } from '../ho
 import { QualityStatusBadge } from '../components/QualityStatusBadge';
 import dayjs from 'dayjs';
 
-const { Step } = Steps;
-
 const NCRDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -81,13 +79,17 @@ const NCRDetailPage = () => {
       </div>
 
       <Card className="mb-6">
-        <Steps current={currentStep()} size="small">
-          <Step title="Open" description="Reported" />
-          <Step title="Investigation" description="Root Cause Analysis" />
-          <Step title="Review" description="Pending Approval" />
-          <Step title="Disposition" description="Approved" />
-          <Step title="Closed" description="Completed" />
-        </Steps>
+        <Steps
+          current={currentStep()}
+          size="small"
+          items={[
+            { title: 'Open', description: 'Reported' },
+            { title: 'Investigation', description: 'Root Cause Analysis' },
+            { title: 'Review', description: 'Pending Approval' },
+            { title: 'Disposition', description: 'Approved' },
+            { title: 'Closed', description: 'Completed' },
+          ]}
+        />
       </Card>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

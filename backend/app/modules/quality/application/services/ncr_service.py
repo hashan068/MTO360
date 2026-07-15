@@ -3,7 +3,7 @@ NCR (Non-Conformance Report) Service - Application Layer
 Business logic for NCR workflow management
 """
 from typing import Optional, List, Dict, Any
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 from sqlalchemy.orm import Session
 
@@ -158,7 +158,7 @@ class NCRService:
             ncr_id,
             status=NCRStatusEnum.APPROVED,
             approver_id=data.approver_id,
-            approval_date=datetime.utcnow(),
+            approval_date=datetime.now(UTC),
             approval_notes=data.approval_notes
         )
         
@@ -209,7 +209,7 @@ class NCRService:
             ncr_id,
             status=NCRStatusEnum.CLOSED,
             closed_by_id=data.closed_by_id,
-            closed_date=datetime.utcnow(),
+            closed_date=datetime.now(UTC),
             verification_notes=data.verification_notes
         )
     

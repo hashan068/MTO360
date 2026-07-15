@@ -1,5 +1,5 @@
 import { ArrowLeftOutlined } from '@ant-design/icons';
-import { App as AntdApp, Button, Card, Form, Space, Spin, Typography, Alert } from 'antd';
+import { App as UIApp, Button, Card, Form, Space, Spin, Typography, Alert } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { customersApi, productsApi, quotationsApi, rfqsApi } from '@/features/sales/api';
@@ -8,7 +8,7 @@ import { QuotationForm, QuotationFormValues } from '@/features/sales/components/
 
 const QuotationCreatePage = () => {
   const navigate = useNavigate();
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const [form] = Form.useForm<QuotationFormValues>();

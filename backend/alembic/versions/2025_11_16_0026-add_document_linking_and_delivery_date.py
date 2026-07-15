@@ -13,6 +13,7 @@ This migration adds:
 from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
+from app.config.migrations import install_empty_database_baseline
 
 
 # revision identifiers, used by Alembic.
@@ -31,7 +32,9 @@ def upgrade() -> None:
     - Create foreign key constraints
     - Create indexes for performance optimization
     """
-    
+    if install_empty_database_baseline(op.get_bind()):
+        return
+
     # Add rfq_id column to quotations table
     op.add_column('quotations', sa.Column('rfq_id', sa.Integer(), nullable=True))
     

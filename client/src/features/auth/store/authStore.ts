@@ -1,160 +1,104 @@
+import { AxiosError } from 'axios';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { AxiosError } from 'axios';
-import { AuthenticatedUser, login, register } from '@/features/auth/api';
-import { clearAuthTokens, setAuthTokens } from '@/shared/api/client';
-import { ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY, USER_KEY } from '@/shared/constants/storage';
-import { getItem, removeItem, setItem } from '@/shared/utils/storage';
+import { AuthenticatedUser, createDemoSession, DemoPersona, fetchCurrentUser, login, logout, register } from '@/features/auth/api';
+import { clearAuthTokens, refreshAccessToken, setAuthTokens } from '@/shared/api/client';
+import { hasOidcSession, initializeOidc, loginWithOidc, logoutFromOidc } from '@/features/auth/oidc';
 
 interface AuthState {
   user: AuthenticatedUser | null;
   accessToken: string | null;
-  refreshToken: string | null;
   isAuthenticating: boolean;
   isInitialized: boolean;
-  error?: string | null;
-  initialize: () => void;
+  oidcEnabled: boolean;
+  error: string | null;
+  initialize: () => Promise<void>;
   signIn: (username: string, password: string) => Promise<void>;
+  signInWithOrganization: (returnPath?: string) => Promise<void>;
   signUp: (username: string, password: string) => Promise<void>;
-  signOut: () => void;
+  startDemo: (persona: DemoPersona) => Promise<void>;
+  signOut: () => Promise<void>;
   setUser: (user: AuthenticatedUser | null) => void;
-  setTokens: (access: string, refresh?: string) => void;
+  setTokens: (access: string) => void;
+}
+
+function authError(error: unknown, fallback: string) {
+  if (error instanceof AxiosError) {
+    return (error.response?.data as { detail?: string } | undefined)?.detail ?? fallback;
+  }
+  return error instanceof Error ? error.message : fallback;
 }
 
 export const useAuthStore = create<AuthState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       user: null,
       accessToken: null,
-      refreshToken: null,
       isAuthenticating: false,
       isInitialized: false,
+      oidcEnabled: false,
       error: null,
-      initialize: () => {
-        const accessToken = getItem(ACCESS_TOKEN_KEY);
-        const refreshToken = getItem(REFRESH_TOKEN_KEY);
-        const userRaw = getItem(USER_KEY);
-
-        set({
-          accessToken,
-          refreshToken,
-          user: userRaw ? (JSON.parse(userRaw) as AuthenticatedUser) : null,
-          error: null,
-          isInitialized: true,
-        });
+      initialize: async () => {
+        set({ isAuthenticating: true });
+        try {
+          const oidc = await initializeOidc();
+          const access = oidc.token ?? await refreshAccessToken();
+          if (access) setAuthTokens(access);
+          const user = access ? await fetchCurrentUser() : null;
+          set({ accessToken: access, user, oidcEnabled: oidc.enabled, isAuthenticating: false, isInitialized: true });
+        } catch {
+          clearAuthTokens();
+          set({ accessToken: null, user: null, isAuthenticating: false, isInitialized: true });
+        }
       },
-      signIn: async (username: string, password: string) => {
+      signIn: async (username, password) => {
         set({ isAuthenticating: true, error: null });
         try {
-          const response = await login({ username, password });
-          setAuthTokens(response.access, response.refresh);
-          setItem(USER_KEY, JSON.stringify(response.user ?? null));
-          set({
-            accessToken: response.access,
-            refreshToken: response.refresh,
-            user: response.user ?? null,
-            isAuthenticating: false,
-            isInitialized: true,
-            error: null,
-          });
+          const session = await login({ username, password });
+          set({ accessToken: session.access, user: session.user, isAuthenticating: false, isInitialized: true });
         } catch (error) {
-          let message = 'Unable to sign in. Please check your credentials and try again.';
-          
-          if (error instanceof AxiosError) {
-            const status = error.response?.status;
-            const detail = (error.response?.data as { detail?: string })?.detail;
-            
-            if (status === 401) {
-              message = detail || 'Invalid username or password. Please check your credentials.';
-            } else if (status === 403) {
-              message = detail || 'Your account has been deactivated. Please contact support.';
-            } else if (status === 400) {
-              message = detail || 'Please provide valid username and password.';
-            } else if (status === 500) {
-              message = 'Server error. Please try again later.';
-            } else if (detail) {
-              message = detail;
-            } else if (error.message) {
-              message = error.message;
-            }
-          } else if (error instanceof Error) {
-            message = error.message;
-          }
-          
-          set({ isAuthenticating: false, error: message });
+          set({ isAuthenticating: false, error: authError(error, 'Unable to sign in. Check your credentials and try again.') });
           throw error;
         }
       },
-      signUp: async (username: string, password: string) => {
+      signInWithOrganization: async (returnPath = '/dashboard') => {
         set({ isAuthenticating: true, error: null });
         try {
-          const response = await register({ username, password });
-          setAuthTokens(response.access, response.refresh);
-          setItem(USER_KEY, JSON.stringify(response.user ?? null));
-          set({
-            accessToken: response.access,
-            refreshToken: response.refresh,
-            user: response.user ?? null,
-            isAuthenticating: false,
-            isInitialized: true,
-            error: null,
-          });
+          await loginWithOidc(returnPath);
         } catch (error) {
-          let message = 'Unable to create account. Please try again.';
-          
-          if (error instanceof AxiosError) {
-            const status = error.response?.status;
-            const detail = (error.response?.data as { detail?: string })?.detail;
-            
-            if (status === 400) {
-              message = detail || 'Invalid registration details. Please check your input.';
-            } else if (status === 409 || (detail && detail.includes('already'))) {
-              message = detail || 'This username is already taken. Please choose a different one.';
-            } else if (status === 500) {
-              message = 'Server error. Please try again later.';
-            } else if (detail) {
-              message = detail;
-            } else if (error.message) {
-              message = error.message;
-            }
-          } else if (error instanceof Error) {
-            message = error.message;
-          }
-          
-          set({ isAuthenticating: false, error: message });
+          set({ isAuthenticating: false, error: authError(error, 'Organization sign-in is unavailable.') });
           throw error;
         }
       },
-      signOut: () => {
+      signUp: async (username, password) => {
+        set({ isAuthenticating: true, error: null });
+        try {
+          const session = await register({ username, password });
+          set({ accessToken: session.access, user: session.user, isAuthenticating: false, isInitialized: true });
+        } catch (error) {
+          set({ isAuthenticating: false, error: authError(error, 'Unable to accept registration.') });
+          throw error;
+        }
+      },
+      startDemo: async (persona) => {
+        set({ isAuthenticating: true, error: null });
+        try {
+          const session = await createDemoSession(persona);
+          set({ accessToken: session.access, user: session.user, isAuthenticating: false, isInitialized: true });
+        } catch (error) {
+          set({ isAuthenticating: false, error: authError(error, 'The guided demo is not available in this environment.') });
+          throw error;
+        }
+      },
+      signOut: async () => {
+        try { await logout(); } catch { /* Local cookie cleanup is best-effort for an OIDC session. */ }
         clearAuthTokens();
-        removeItem(USER_KEY);
-        set({
-          accessToken: null,
-          refreshToken: null,
-          user: null,
-          error: null,
-          isInitialized: true,
-        });
+        set({ accessToken: null, user: null, error: null, isInitialized: true });
+        if (hasOidcSession()) await logoutFromOidc();
       },
-      setUser: (user: AuthenticatedUser | null) => {
-        setItem(USER_KEY, JSON.stringify(user));
-        set({ user });
-      },
-      setTokens: (access: string, refresh?: string) => {
-        setAuthTokens(access, refresh);
-        set({
-          accessToken: access,
-          refreshToken: refresh ?? get().refreshToken,
-        });
-      },
+      setUser: (user) => set({ user }),
+      setTokens: (access) => { setAuthTokens(access); set({ accessToken: access }); },
     }),
-    {
-      name: 'mto360-auth',
-      partialize: (state) => ({
-        user: state.user,
-        accessToken: state.accessToken,
-        refreshToken: state.refreshToken,
-      }),
-    }
-  )
+    { name: 'mto360-session', partialize: (state) => ({ user: state.user }) },
+  ),
 );

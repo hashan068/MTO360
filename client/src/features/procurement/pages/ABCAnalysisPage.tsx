@@ -3,7 +3,7 @@
  */
 import { BarChartOutlined, DownloadOutlined } from '@ant-design/icons';
 import { Card, Typography, Table, Tag, Row, Col, Statistic, Space, Button } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType as ColumnsType } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { inventoryOptimizationApi } from '../api/procurementApi';
 import type { ABCAnalysis, ABCAnalysisComponent, ABCClassification } from '../types';

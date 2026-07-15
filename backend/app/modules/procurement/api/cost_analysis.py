@@ -61,7 +61,7 @@ async def get_price_history(
 async def analyze_spend(
     start_date: date = Query(..., description="Analysis start date"),
     end_date: date = Query(..., description="Analysis end date"),
-    group_by: str = Query("supplier", regex="^(supplier|category|month)$"),
+    group_by: str = Query("supplier", pattern="^(supplier|category|month)$"),
     db: AsyncSession = Depends(get_db),
 ):
     """

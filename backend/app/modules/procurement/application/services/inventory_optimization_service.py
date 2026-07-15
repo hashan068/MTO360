@@ -2,7 +2,7 @@
 Inventory Optimization Service - ROP, EOQ, ABC Analysis
 """
 from typing import List, Optional, Dict
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 import math
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -282,8 +282,8 @@ class InventoryOptimizationService:
             existing_policy.holding_cost_pct = holding_cost_pct
             existing_policy.auto_pr_enabled = auto_pr_enabled
             existing_policy.updated_by = updated_by
-            existing_policy.last_calculated_at = datetime.utcnow()
-            existing_policy.updated_at = datetime.utcnow()
+            existing_policy.last_calculated_at = datetime.now(UTC)
+            existing_policy.updated_at = datetime.now(UTC)
             
             await self.db.commit()
             await self.db.refresh(existing_policy)
@@ -302,7 +302,7 @@ class InventoryOptimizationService:
                 holding_cost_pct=holding_cost_pct,
                 auto_pr_enabled=auto_pr_enabled,
                 updated_by=updated_by,
-                last_calculated_at=datetime.utcnow()
+                last_calculated_at=datetime.now(UTC)
             )
             
             self.db.add(policy)

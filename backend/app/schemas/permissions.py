@@ -1,7 +1,7 @@
 """
 Permission and Role Pydantic schemas
 """
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional, List
 from datetime import datetime
 
@@ -26,8 +26,7 @@ class PermissionResponse(PermissionBase):
     created_at: datetime
     updated_at: datetime
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Role Schemas
@@ -56,8 +55,7 @@ class RoleResponse(RoleBase):
     updated_at: datetime
     permissions: List[PermissionResponse] = Field(default_factory=list)
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # User Role Assignment Schemas
@@ -74,5 +72,4 @@ class UserPermissionsResponse(BaseModel):
     roles: List[RoleResponse] = Field(default_factory=list)
     permissions: List[str] = Field(default_factory=list, description="Flattened list of permission codes")
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

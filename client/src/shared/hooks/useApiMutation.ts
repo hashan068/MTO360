@@ -1,11 +1,11 @@
 import { useMutation, type UseMutationOptions } from '@tanstack/react-query';
 import type { AxiosError } from 'axios';
-import { App as AntdApp } from 'antd';
+import { App as UIApp } from 'antd';
 
 export const useApiMutation = <TData = unknown, TVariables = void, TContext = unknown>(
   options: UseMutationOptions<TData, AxiosError, TVariables, TContext>
 ) => {
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
 
   const mutation = useMutation<TData, AxiosError, TVariables, TContext>({
     ...options,

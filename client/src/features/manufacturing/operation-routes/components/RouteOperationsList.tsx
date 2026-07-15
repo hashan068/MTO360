@@ -10,7 +10,7 @@ import {
   DeleteOutlined,
   HolderOutlined,
 } from '@ant-design/icons';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType as ColumnsType } from 'antd';
 import {
   useRouteOperations,
   useAddRouteOperation,

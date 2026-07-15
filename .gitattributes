@@ -1,0 +1,12 @@
+# Never package local/runtime artifacts, even while legacy tracked copies are
+# being removed from repository history in a dedicated hygiene change.
+**/__pycache__/** export-ignore
+**/.pytest_cache/** export-ignore
+**/*.pyc export-ignore
+**/*.pyo export-ignore
+**/*.sqlite3 export-ignore
+**/*.db export-ignore
+client/dist/** export-ignore
+client/node_modules/** export-ignore
+client/playwright-report/** export-ignore
+client/test-results/** export-ignore

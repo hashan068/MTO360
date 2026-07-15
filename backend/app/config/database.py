@@ -2,22 +2,26 @@
 Database configuration and session management
 """
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session, sessionmaker
 from typing import AsyncGenerator, Generator
 
 from app.config.settings import settings
-from app.models.base import Base
 
 
 # Create async engine
+engine_kwargs = {
+    "echo": settings.DEBUG,
+    "future": True,
+    "pool_pre_ping": True,
+}
+if "sqlite" not in settings.get_database_url():
+    engine_kwargs["pool_size"] = 10
+    engine_kwargs["max_overflow"] = 20
+
 engine = create_async_engine(
     settings.get_database_url(),
-    echo=settings.DEBUG,
-    future=True,
-    pool_pre_ping=True,
-    pool_size=10,
-    max_overflow=20,
+    **engine_kwargs
 )
 
 # Create async session factory
@@ -30,8 +34,14 @@ AsyncSessionLocal = async_sessionmaker(
 )
 
 
-_sync_url = settings.get_database_url().replace("+asyncpg", "")
-_sync_engine = create_engine(_sync_url, pool_pre_ping=True, pool_size=5)
+_sync_url = settings.get_database_url().replace("+asyncpg", "").replace("+aiosqlite", "")
+_sync_kwargs = {
+    "pool_pre_ping": True,
+}
+if "sqlite" not in _sync_url:
+    _sync_kwargs["pool_size"] = 5
+
+_sync_engine = create_engine(_sync_url, **_sync_kwargs)
 SyncSessionLocal = sessionmaker(bind=_sync_engine, autocommit=False, autoflush=False)
 
 
@@ -64,39 +74,9 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 
 
 async def init_db():
-    """Initialize database (create tables)"""
-    async with engine.begin() as conn:
-        # Import all models here to ensure they are registered
-        from app.models import (
-            User,
-            Supplier,
-            Category,
-            Component,
-            PurchaseRequisition,
-            PurchaseOrder,
-            ReplenishTransaction,
-            ConsumptionTransaction,
-            Customer,
-            Product,
-            RFQ,
-            RFQItem,
-            Quotation,
-            QuotationItem,
-            SalesOrder,
-            SalesOrderItem,
-            ManufacturingOrder,
-            MaterialRequisition,
-            MaterialRequisitionItem,
-            BillOfMaterial,
-            BOMItem,
-            WorkCenter,
-            OperationRoute,
-            RouteOperation,
-            ManufacturingOrderOperation,
-            WorkCenterSchedule,
-            Notification,
-        )
-        await conn.run_sync(Base.metadata.create_all)
+    """Validate connectivity; schema changes are exclusively Alembic-owned."""
+    async with engine.connect() as conn:
+        await conn.execute(text("SELECT 1"))
 
 
 async def close_db():

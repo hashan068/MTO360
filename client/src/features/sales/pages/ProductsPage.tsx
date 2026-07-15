@@ -1,6 +1,6 @@
 import { EditOutlined, PlusOutlined } from '@ant-design/icons';
 import {
-  App as AntdApp,
+  App as UIApp,
   Button,
   Card,
   Drawer,
@@ -12,9 +12,9 @@ import {
   Table,
   Typography,
 } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType as ColumnsType } from 'antd';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { productsApi } from '@/features/sales/api';
 import type { Product, ProductCreatePayload, ProductUpdatePayload } from '@/features/sales/types';
 
@@ -34,7 +34,7 @@ const inverterOptions = [
 ];
 
 const ProductsPage = () => {
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
   const [drawerMode, setDrawerMode] = useState<Mode>('create');
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [isDrawerOpen, setDrawerOpen] = useState(false);
@@ -75,7 +75,7 @@ const ProductsPage = () => {
     setDrawerOpen(true);
   };
 
-  const openEditDrawer = (product: Product) => {
+  const openEditDrawer = useCallback((product: Product) => {
     setDrawerMode('edit');
     setEditingProduct(product);
     form.setFieldsValue({
@@ -91,7 +91,7 @@ const ProductsPage = () => {
       output_voltage: product.output_voltage,
     });
     setDrawerOpen(true);
-  };
+  }, [form]);
 
   const handleSubmit = (values: ProductFormValues) => {
     if (drawerMode === 'create') {
@@ -131,7 +131,7 @@ const ProductsPage = () => {
         ),
       },
     ],
-    []
+    [openEditDrawer]
   );
 
   return (

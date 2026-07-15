@@ -2,7 +2,7 @@
  * Manufacturing API Client
  * HTTP client for manufacturing module endpoints
  */
-import axios from 'axios';
+import apiClient from '@/shared/api/client';
 import type {
   WorkCenter,
   WorkCenterCreate,
@@ -20,24 +20,7 @@ import type {
   CycleTimeMetrics,
 } from '@/types/manufacturing';
 
-const API_BASE = import.meta.env.VITE_API_URL || '';
-
-// Create axios instance
-const apiClient = axios.create({
-  baseURL: API_BASE,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-});
-
-// Add auth token interceptor
-apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('access_token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
+const asArray = <T>(value: unknown): T[] => Array.isArray(value) ? value as T[] : [];
 
 export const manufacturingApi = {
   // Work Centers
@@ -239,14 +222,14 @@ export const manufacturingApi = {
       work_center_id?: number;
     }): Promise<CapacityData[]> => {
       const { data } = await apiClient.get('/api/manufacturing/analytics/capacity-utilization', { params });
-      return data;
+      return asArray<CapacityData>(data);
     },
 
     getBottlenecks: async (limit = 10): Promise<BottleneckInfo[]> => {
       const { data } = await apiClient.get('/api/manufacturing/analytics/bottlenecks', {
         params: { limit },
       });
-      return data;
+      return asArray<BottleneckInfo>(data);
     },
 
     getOperationPerformance: async (params: {
@@ -256,7 +239,7 @@ export const manufacturingApi = {
       end_date?: string;
     }): Promise<OperationPerformance[]> => {
       const { data } = await apiClient.get('/api/manufacturing/analytics/operation-performance', { params });
-      return data;
+      return asArray<OperationPerformance>(data);
     },
 
     getCycleTimes: async (params: {
@@ -265,7 +248,7 @@ export const manufacturingApi = {
       end_date?: string;
     }): Promise<CycleTimeMetrics[]> => {
       const { data } = await apiClient.get('/api/manufacturing/analytics/cycle-times', { params });
-      return data;
+      return asArray<CycleTimeMetrics>(data);
     },
   },
 };

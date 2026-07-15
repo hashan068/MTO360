@@ -6,6 +6,7 @@ Create Date: 2025-01-15
 
 """
 from alembic import op
+from app.config.migrations import skip_incremental_migration
 
 
 # revision identifiers, used by Alembic.
@@ -17,6 +18,8 @@ depends_on = None
 
 def upgrade():
     """Create performance indexes for production scheduling"""
+    if skip_incremental_migration(op.get_bind()):
+        return
     
     # Critical indexes for scheduling queries
     op.create_index(

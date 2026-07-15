@@ -22,6 +22,7 @@ interface UtilizationChartProps {
 }
 
 export const UtilizationChart = ({ data, isLoading }: UtilizationChartProps) => {
+  const safeData = Array.isArray(data) ? data : [];
   if (isLoading) {
     return (
       <Card title="Capacity Utilization">
@@ -32,7 +33,7 @@ export const UtilizationChart = ({ data, isLoading }: UtilizationChartProps) => 
     );
   }
 
-  if (!data || data.length === 0) {
+  if (safeData.length === 0) {
     return (
       <Card title="Capacity Utilization">
         <Empty description="No utilization data available" />
@@ -41,7 +42,7 @@ export const UtilizationChart = ({ data, isLoading }: UtilizationChartProps) => 
   }
 
   // Transform data for chart
-  const chartData = data.map((item) => ({
+  const chartData = safeData.map((item) => ({
     date: new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
     utilization: item.utilization_pct,
     capacity: 100,
@@ -50,8 +51,9 @@ export const UtilizationChart = ({ data, isLoading }: UtilizationChartProps) => 
 
   return (
     <Card title="Capacity Utilization" className="h-full">
-      <ResponsiveContainer width="100%" height={300}>
-        <BarChart data={chartData}>
+      <div className="h-[300px] min-h-[300px] min-w-0 w-full">
+      <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={300}>
+        <BarChart data={chartData} accessibilityLayer>
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis dataKey="date" />
           <YAxis label={{ value: 'Utilization %', angle: -90, position: 'insideLeft' }} />
@@ -65,6 +67,7 @@ export const UtilizationChart = ({ data, isLoading }: UtilizationChartProps) => 
           <Bar dataKey="utilization" fill="#1890ff" name="Utilization %" />
         </BarChart>
       </ResponsiveContainer>
+      </div>
 
       <div className="mt-4 text-xs text-gray-600">
         <p>• Target utilization: 50-80%</p>

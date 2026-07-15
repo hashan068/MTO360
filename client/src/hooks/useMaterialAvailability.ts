@@ -1,7 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import axios from 'axios';
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || '';
+import api from '@/shared/api/client';
 
 export interface MaterialValidation {
   can_schedule: boolean;
@@ -29,14 +27,8 @@ export const useMaterialAvailability = (manufacturingOrderId?: number) => {
     setError(null);
 
     try {
-      const token = localStorage.getItem('access_token');
-      const response = await axios.get<MaterialValidation>(
-        `${API_BASE_URL}/api/material-availability/mo/${manufacturingOrderId}/validate`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
+      const response = await api.get<MaterialValidation>(
+        `/api/material-availability/mo/${manufacturingOrderId}/validate`,
       );
 
       setValidation(response.data);

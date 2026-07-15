@@ -1,7 +1,7 @@
 """
 Pydantic schemas for Inventory module
 """
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional
 from datetime import datetime, date
 from decimal import Decimal
@@ -45,8 +45,7 @@ class ComponentResponse(ComponentBase):
     created_at: datetime
     updated_at: Optional[datetime] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Supplier Schemas
@@ -78,8 +77,7 @@ class SupplierResponse(SupplierBase):
     created_at: datetime
     updated_at: Optional[datetime] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Category Schemas
@@ -95,8 +93,7 @@ class CategoryCreate(CategoryBase):
 class CategoryResponse(CategoryBase):
     id: int
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Purchase Requisition Schemas
@@ -121,8 +118,7 @@ class PurchaseRequisitionResponse(PurchaseRequisitionBase):
     component_name: Optional[str] = None
     created_at_date: Optional[date] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Purchase Order Schemas
@@ -146,8 +142,7 @@ class PurchaseOrderResponse(PurchaseOrderBase):
     updated_at: Optional[datetime] = None
     purchase_requisition: Optional[dict] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Replenish Transaction Schemas
@@ -167,8 +162,7 @@ class ReplenishTransactionResponse(BaseModel):
     user_name: Optional[str] = None
     timestamp: datetime
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Consumption Transaction Schemas
@@ -188,6 +182,5 @@ class ConsumptionTransactionResponse(BaseModel):
     user_name: Optional[str] = None
     timestamp: datetime
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 

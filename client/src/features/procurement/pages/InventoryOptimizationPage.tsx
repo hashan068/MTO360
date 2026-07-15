@@ -3,7 +3,7 @@
  */
 import { AlertOutlined, BarChartOutlined, ReloadOutlined } from '@ant-design/icons';
 import { Card, Table, Typography, Button, Space, Tag, Row, Col, Statistic, Progress } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType as ColumnsType } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { inventoryOptimizationApi } from '../api/procurementApi';

@@ -2,7 +2,7 @@
 Defect Repository - Infrastructure Layer
 """
 from typing import Optional, List, Dict, Any
-from datetime import datetime
+from datetime import UTC, datetime
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import and_, or_, func
 
@@ -37,13 +37,20 @@ class DefectRepository(DefectRepositoryProtocol):
             joinedload(Defect.reported_by),
             joinedload(Defect.operator),
             joinedload(Defect.supplier),
+            joinedload(Defect.component),
         ).filter(
             Defect.id == defect_id
         ).first()
     
     def get_by_number(self, defect_number: str) -> Optional[Defect]:
         """Get defect by number"""
-        return self.db.query(Defect).filter(
+        return self.db.query(Defect).options(
+            joinedload(Defect.reported_by),
+            joinedload(Defect.operator),
+            joinedload(Defect.supplier),
+            joinedload(Defect.component),
+            joinedload(Defect.manufacturing_order),
+        ).filter(
             Defect.defect_number == defect_number
         ).first()
     
@@ -51,6 +58,9 @@ class DefectRepository(DefectRepositoryProtocol):
         """Get all defects"""
         return self.db.query(Defect).options(
             joinedload(Defect.reported_by),
+            joinedload(Defect.operator),
+            joinedload(Defect.supplier),
+            joinedload(Defect.component),
             joinedload(Defect.manufacturing_order),
         ).order_by(Defect.created_at.desc()).offset(skip).limit(limit).all()
     
@@ -74,6 +84,7 @@ class DefectRepository(DefectRepositoryProtocol):
             joinedload(Defect.manufacturing_order),
             joinedload(Defect.operator),
             joinedload(Defect.supplier),
+            joinedload(Defect.component),
         )
         
         if 'defect_type' in filters:
@@ -155,7 +166,7 @@ class DefectRepository(DefectRepositoryProtocol):
     
     def generate_defect_number(self) -> str:
         """Generate unique defect number: DEF-YYYYMMDD-XXXX"""
-        today = datetime.utcnow().strftime("%Y%m%d")
+        today = datetime.now(UTC).strftime("%Y%m%d")
         prefix = f"DEF-{today}"
         
         # Get the count of defects created today

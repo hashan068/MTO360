@@ -6,8 +6,6 @@ import { useCAPA, useVerifyCAPA } from '../hooks/useCAPAs';
 import { QualityStatusBadge } from '../components/QualityStatusBadge';
 import dayjs from 'dayjs';
 
-const { Step } = Steps;
-
 const CAPADetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -60,12 +58,16 @@ const CAPADetailPage = () => {
       </div>
 
       <Card className="mb-6">
-        <Steps current={currentStep()} size="small">
-          <Step title="Open" description="Defined" />
-          <Step title="In Progress" description="Actions Ongoing" />
-          <Step title="Verification" description="Verify Effectiveness" />
-          <Step title="Closed" description="Completed" />
-        </Steps>
+        <Steps
+          current={currentStep()}
+          size="small"
+          items={[
+            { title: 'Open', description: 'Defined' },
+            { title: 'In Progress', description: 'Actions Ongoing' },
+            { title: 'Verification', description: 'Verify Effectiveness' },
+            { title: 'Closed', description: 'Completed' },
+          ]}
+        />
       </Card>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

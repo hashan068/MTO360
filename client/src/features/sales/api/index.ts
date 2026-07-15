@@ -23,6 +23,7 @@ import {
   QuotationStatus,
   SalesOrderStatus,
 } from '@/features/sales/types';
+import type { SalesOrderLifecycle } from '@/features/sales/types/lifecycle';
 
 export const customersApi = createCrudApi<Customer, CustomerCreatePayload, CustomerUpdatePayload>(
   '/api/sales/customers'
@@ -117,6 +118,17 @@ export const salesOrdersApi = {
     const { data } = await api.get<SalesOrder[]>('/api/sales/orders/', { params });
     return data;
   },
+
+  async listPage(params: {
+    page: number;
+    page_size: number;
+    search?: string;
+    status?: SalesOrderStatus;
+    sort_by?: 'id' | 'created_at' | 'total_amount' | 'status' | 'delivery_date';
+    sort_order?: 'asc' | 'desc';
+  }): Promise<{ items: SalesOrder[]; total: number; page: number; page_size: number }> {
+    return (await api.get<{ items: SalesOrder[]; total: number; page: number; page_size: number }>('/api/sales/orders/', { params })).data;
+  },
   
   /**
    * Update sales order status
@@ -128,6 +140,10 @@ export const salesOrdersApi = {
     return data;
   },
 };
+
+export async function getSalesOrderLifecycle(orderId: number): Promise<SalesOrderLifecycle> {
+  return (await api.get<SalesOrderLifecycle>(`/api/mto/sales-orders/${orderId}/lifecycle`)).data;
+}
 
 export async function sendQuotationEmail(quotationId: number): Promise<Quotation> {
   const { data } = await api.post<Quotation>(`/api/sales/quotations/${quotationId}/send-email`);

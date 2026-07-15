@@ -1,0 +1,176 @@
+/*
+ * Owned layout vocabulary for legacy domain screens. New composed ERP
+ * patterns use CSS Modules; this stable layer removes the build-time utility
+ * compiler without changing business-screen behavior in the same release.
+ */
+.absolute { position: absolute; }
+.relative { position: relative; }
+.sticky { position: sticky; }
+.top-0 { top: 0; }
+.left-0 { left: 0; }
+.left-48 { left: 12rem; }
+.inset-y-0 { top: 0; bottom: 0; }
+.z-0 { z-index: 0; }
+.z-10 { z-index: 10; }
+.z-20 { z-index: 20; }
+.z-30 { z-index: 30; }
+.z-40 { z-index: 40; }
+.flex { display: flex; }
+.inline-flex { display: inline-flex; }
+.grid { display: grid; }
+.flex-1 { flex: 1 1 0%; }
+.flex-none { flex: none; }
+.flex-shrink-0 { flex-shrink: 0; }
+.flex-col { flex-direction: column; }
+.flex-wrap { flex-wrap: wrap; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.justify-center { justify-content: center; }
+.justify-end { justify-content: flex-end; }
+.place-items-center { place-items: center; }
+.grid-cols-1 { grid-template-columns: minmax(0, 1fr); }
+.gap-2 { gap: .5rem; }
+.gap-4 { gap: 1rem; }
+.gap-6 { gap: 1.5rem; }
+.space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: .25rem; }
+.space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: .5rem; }
+.space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+.space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem; }
+.h-4 { height: 1rem; }
+.h-64 { height: 16rem; }
+.h-80 { height: 20rem; }
+.h-96 { height: 24rem; }
+.h-\[300px\] { height: 300px; }
+.h-full { height: 100%; }
+.min-h-44 { min-height: 11rem; }
+.min-h-80 { min-height: 20rem; }
+.min-h-96 { min-height: 24rem; }
+.min-h-\[300px\] { min-height: 300px; }
+.max-h-\[600px\] { max-height: 600px; }
+.w-4 { width: 1rem; }
+.w-40 { width: 10rem; }
+.w-48 { width: 12rem; }
+.w-64 { width: 16rem; }
+.w-full { width: 100%; }
+.min-w-0 { min-width: 0; }
+.max-w-md { max-width: 28rem; }
+.p-0 { padding: 0; }
+.p-2 { padding: .5rem; }
+.p-3 { padding: .75rem; }
+.p-4 { padding: 1rem; }
+.p-6 { padding: 1.5rem; }
+.p-12 { padding: 3rem; }
+.px-2 { padding-inline: .5rem; }
+.px-6 { padding-inline: 1.5rem; }
+.py-1 { padding-block: .25rem; }
+.py-4 { padding-block: 1rem; }
+.py-5 { padding-block: 1.25rem; }
+.py-8 { padding-block: 2rem; }
+.pl-48 { padding-left: 12rem; }
+.mb-0 { margin-bottom: 0; }
+.mb-1 { margin-bottom: .25rem; }
+.mb-2 { margin-bottom: .5rem; }
+.mb-4 { margin-bottom: 1rem; }
+.mb-6 { margin-bottom: 1.5rem; }
+.ml-1 { margin-left: .25rem; }
+.ml-2 { margin-left: .5rem; }
+.ml-auto { margin-left: auto; }
+.mt-1 { margin-top: .25rem; }
+.mt-2 { margin-top: .5rem; }
+.mt-4 { margin-top: 1rem; }
+.mt-6 { margin-top: 1.5rem; }
+.overflow-auto { overflow: auto; }
+.overflow-hidden { overflow: hidden; }
+.overflow-x-auto { overflow-x: auto; }
+.pointer-events-none { pointer-events: none; }
+.cursor-move { cursor: move; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.line-clamp-1 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
+.rounded { border-radius: .25rem; }
+.rounded-md { border-radius: .375rem; }
+.rounded-lg { border-radius: .5rem; }
+.border { border: 1px solid var(--border); }
+.border-t { border-top: 1px solid var(--border); }
+.border-r { border-right: 1px solid var(--border); }
+.border-b { border-bottom: 1px solid var(--border); }
+.border-l { border-left: 1px solid var(--border); }
+.border-dashed { border-style: dashed; }
+.border-border,
+.border-gray-100 { border-color: var(--border); }
+.border-red-200 { border-color: #fecaca; }
+.shadow-sm { box-shadow: 0 1px 2px rgb(15 23 42 / 7%); }
+.backdrop-blur-sm { backdrop-filter: blur(4px); }
+.bg-card,
+.bg-white { background: var(--card); }
+.bg-card\/90 { background: color-mix(in oklch, var(--card) 90%, transparent); }
+.bg-muted,
+.bg-gray-50 { background: var(--muted); }
+.bg-info\/10 { background: color-mix(in oklch, var(--info) 10%, transparent); }
+.bg-green-50 { background: #f0fdf4; }
+.bg-green-600 { background: #15803d; }
+.bg-red-50 { background: #fef2f2; }
+.text-left { text-align: left; }
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.text-xs { font-size: .75rem; line-height: 1rem; }
+.text-sm { font-size: .875rem; line-height: 1.25rem; }
+.text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+.text-2xl { font-size: 1.5rem; line-height: 2rem; }
+.font-medium { font-weight: 500; }
+.font-semibold { font-weight: 600; }
+.font-bold { font-weight: 700; }
+.capitalize { text-transform: capitalize; }
+.text-muted-foreground,
+.text-gray-400,
+.text-gray-500,
+.text-gray-600 { color: var(--muted-foreground); }
+.text-green-400,
+.text-green-500 { color: #15803d; }
+.text-green-600 { color: #166534; }
+.text-orange-500 { color: #c2410c; }
+.text-orange-600 { color: #9a3412; }
+.text-red-400 { color: #dc2626; }
+.text-red-500 { color: #b91c1c; }
+.text-red-600,
+.text-red-700 { color: #991b1b; }
+.text-red-800 { color: #7f1d1d; }
+.text-white { color: #fff; }
+.opacity-75 { opacity: .75; }
+.transition-colors { transition: color .15s, background-color .15s, border-color .15s; }
+.transition-opacity { transition: opacity .15s; }
+.transition-shadow { transition: box-shadow .15s; }
+.hover\:bg-muted\/35:hover { background: color-mix(in oklch, var(--muted) 35%, transparent); }
+.hover\:opacity-90:hover { opacity: .9; }
+.hover\:shadow-md:hover { box-shadow: 0 4px 8px rgb(15 23 42 / 12%); }
+.hover\:underline:hover { text-decoration: underline; }
+.\!bg-green-50 { background: #f0fdf4 !important; }
+.\!bg-orange-50 { background: #fff7ed !important; }
+.\!bg-red-50 { background: #fef2f2 !important; }
+.\!border-green-200 { border-color: #bbf7d0 !important; }
+.\!border-orange-200 { border-color: #fed7aa !important; }
+.\!border-red-200 { border-color: #fecaca !important; }
+.\!text-green-600 { color: #166534 !important; }
+.\!text-orange-600 { color: #9a3412 !important; }
+.\!text-red-600 { color: #991b1b !important; }
+.checked\:\!bg-green-500.ant-radio-button-wrapper-checked { background: #15803d !important; }
+.checked\:\!bg-orange-500.ant-radio-button-wrapper-checked { background: #c2410c !important; }
+.checked\:\!bg-red-500.ant-radio-button-wrapper-checked { background: #b91c1c !important; }
+.checked\:\!text-white.ant-radio-button-wrapper-checked { color: #fff !important; }
+
+.dark .bg-green-50 { background: #162312; }
+.dark .bg-red-50 { background: #2a1215; }
+.dark .text-green-400,
+.dark .text-green-500,
+.dark .text-green-600 { color: #b7eb8f; }
+.dark .text-orange-500,
+.dark .text-orange-600 { color: #ffd591; }
+.dark .text-red-400,
+.dark .text-red-500,
+.dark .text-red-600,
+.dark .text-red-700,
+.dark .text-red-800 { color: #ffccc7; }
+
+@media (min-width: 1024px) {
+  .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lg\:col-span-2 { grid-column: span 2 / span 2; }
+}

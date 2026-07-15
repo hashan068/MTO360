@@ -21,6 +21,7 @@ interface CycleTimeChartProps {
 }
 
 export const CycleTimeChart = ({ data, isLoading }: CycleTimeChartProps) => {
+  const safeData = Array.isArray(data) ? data : [];
   if (isLoading) {
     return (
       <Card title="Cycle Time Analysis">
@@ -31,7 +32,7 @@ export const CycleTimeChart = ({ data, isLoading }: CycleTimeChartProps) => {
     );
   }
 
-  if (!data || data.length === 0) {
+  if (safeData.length === 0) {
     return (
       <Card title="Cycle Time Analysis">
         <Empty description="No cycle time data available" />
@@ -40,7 +41,7 @@ export const CycleTimeChart = ({ data, isLoading }: CycleTimeChartProps) => {
   }
 
   // Transform data for chart
-  const chartData = data.map((item) => ({
+  const chartData = safeData.map((item) => ({
     product: item.product_name || `Product ${item.product_id}`,
     actual: item.avg_cycle_time_hours,
     scheduled: item.avg_scheduled_duration_hours,
@@ -50,8 +51,9 @@ export const CycleTimeChart = ({ data, isLoading }: CycleTimeChartProps) => {
 
   return (
     <Card title="Cycle Time Analysis" className="h-full">
-      <ResponsiveContainer width="100%" height={300}>
-        <LineChart data={chartData}>
+      <div className="h-[300px] min-h-[300px] min-w-0 w-full">
+      <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={300}>
+        <LineChart data={chartData} accessibilityLayer>
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis dataKey="product" />
           <YAxis label={{ value: 'Hours', angle: -90, position: 'insideLeft' }} />
@@ -92,6 +94,7 @@ export const CycleTimeChart = ({ data, isLoading }: CycleTimeChartProps) => {
           />
         </LineChart>
       </ResponsiveContainer>
+      </div>
 
       {/* Summary Table */}
       <div className="mt-4 overflow-x-auto">
@@ -106,7 +109,7 @@ export const CycleTimeChart = ({ data, isLoading }: CycleTimeChartProps) => {
             </tr>
           </thead>
           <tbody>
-            {data.map((item, idx) => (
+            {safeData.map((item, idx) => (
               <tr key={idx} className="border-t">
                 <td className="px-2 py-1">{item.product_name || `Product ${item.product_id}`}</td>
                 <td className="px-2 py-1 text-right">{item.mo_count}</td>

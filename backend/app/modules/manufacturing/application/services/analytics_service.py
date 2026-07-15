@@ -112,8 +112,14 @@ class AnalyticsService:
         Returns:
             List of bottleneck info, ranked by score
         """
-        # Get all active work centers
-        work_centers = await self.work_center_repo.get_active_work_centers()
+        # Reuse the repository's canonical filtered collection contract.  The
+        # previous call targeted a method that never existed and caused every
+        # bottleneck request to fail in production.
+        work_centers = await self.work_center_repo.get_all(
+            skip=0,
+            limit=1000,
+            active_only=True,
+        )
 
         bottleneck_data = []
 
@@ -147,29 +153,29 @@ class AnalyticsService:
             )
             pending_count = (await self.db.execute(pending_query)).scalar() or 0
 
-            # Calculate average wait time (simplified)
-            # Wait time = time from MO creation to operation scheduled_start
+            # Wait time = time from MO creation to operation scheduled start.
+            # Calculate this in Python so the query works in both PostgreSQL
+            # and the SQLite-backed unit-test suite.
             wait_time_query = select(
-                func.avg(
-                    func.extract(
-                        "epoch",
-                        ManufacturingOrderOperation.scheduled_start
-                        - ManufacturingOrder.created_at,
-                    )
-                    / 3600.0  # Convert to hours
-                )
+                ManufacturingOrderOperation.scheduled_start,
+                ManufacturingOrder.created_at,
+            ).join(
+                ManufacturingOrder,
+                ManufacturingOrder.id
+                == ManufacturingOrderOperation.manufacturing_order_id,
             ).where(
-                and_(
-                    ManufacturingOrderOperation.work_center_id == wc.id,
-                    ManufacturingOrderOperation.scheduled_start.isnot(None),
-                    ManufacturingOrderOperation.manufacturing_order_id
-                    == ManufacturingOrder.id,
-                )
+                ManufacturingOrderOperation.work_center_id == wc.id,
+                ManufacturingOrderOperation.scheduled_start.isnot(None),
             )
-
-            # Note: This join requires accessing MO table
-            # Simplified version without join for now
-            avg_wait_time = 0.0  # TODO: Implement proper join query
+            wait_rows = (await self.db.execute(wait_time_query)).all()
+            wait_hours = [
+                max(0.0, (scheduled - created).total_seconds() / 3600.0)
+                for scheduled, created in wait_rows
+                if scheduled is not None and created is not None
+            ]
+            avg_wait_time = (
+                sum(wait_hours) / len(wait_hours) if wait_hours else 0.0
+            )
 
             # Calculate bottleneck score
             # Higher score = bigger bottleneck

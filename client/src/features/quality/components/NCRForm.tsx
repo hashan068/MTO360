@@ -28,7 +28,7 @@ export const NCRForm = ({
       message.success('NCR created successfully');
       form.resetFields();
       onClose();
-    } catch (error) {
+    } catch {
       message.error('Failed to create NCR');
     }
   };

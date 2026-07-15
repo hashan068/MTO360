@@ -95,7 +95,7 @@ export const OperationExecutionModal = ({
       setReasonModalOpen(false);
       form.resetFields();
       onClose();
-    } catch (error) {
+    } catch {
       // Form validation failed
     }
   };

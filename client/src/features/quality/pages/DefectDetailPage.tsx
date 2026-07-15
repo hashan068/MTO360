@@ -18,7 +18,7 @@ const DefectDetailPage = () => {
     // In a real app, this would open a modal to enter resolution
     try {
       await closeDefect.mutateAsync({ id: defect.id, resolution: 'Closed by user' });
-    } catch (error) {
+    } catch {
       // Error handled by hook/global handler
     }
   };

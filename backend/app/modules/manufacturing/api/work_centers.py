@@ -14,7 +14,7 @@ from app.schemas.work_centers import (
     TestResponse as WorkCenterResponse,
 )
 from app.modules.manufacturing.application.services.work_center_service import WorkCenterService
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from datetime import datetime
 from typing import Optional
 
@@ -29,8 +29,7 @@ class TestResponse(BaseModel):
     created_at: datetime
     updated_at: Optional[datetime] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class TestResponse(BaseModel):
     id: int
@@ -43,8 +42,7 @@ class TestResponse(BaseModel):
     created_at: datetime
     updated_at: Optional[datetime] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 router = APIRouter(prefix="/api/manufacturing/work-centers", tags=["Work Centers"])
 

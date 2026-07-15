@@ -1,6 +1,6 @@
 import { ArrowLeftOutlined, EditOutlined, PlusOutlined, MailOutlined } from '@ant-design/icons';
 import {
-  App as AntdApp,
+  App as UIApp,
   Button,
   Card,
   Descriptions,
@@ -26,7 +26,7 @@ import dayjs from 'dayjs';
 const QuotationDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
   const queryClient = useQueryClient();
 
   const quotationId = parseInt(id || '0', 10);

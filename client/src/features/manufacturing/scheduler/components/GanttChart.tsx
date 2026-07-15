@@ -59,6 +59,11 @@ export const GanttChart: React.FC<GanttChartProps> = ({
     return hours * pixelsPerHour;
   }, [startDate, endDate, pixelsPerHour]);
 
+  const labeledMarkers = useMemo(
+    () => timeMarkers.filter((marker) => pixelsPerHour >= 40 || marker.hour() % 6 === 0),
+    [pixelsPerHour, timeMarkers]
+  );
+
   // Group operations by work center
   const operationsByWorkCenter = useMemo(() => {
     const grouped: Record<number, ManufacturingOrderOperation[]> = {};
@@ -80,18 +85,15 @@ export const GanttChart: React.FC<GanttChartProps> = ({
   }
 
   return (
-    <div className="border border-gray-200 rounded-lg overflow-hidden bg-white">
-      {/* Timeline Header */}
-      <div className="flex border-b border-gray-200 bg-gray-50 sticky top-0 z-10">
-        <div className="w-48 flex-shrink-0 border-r border-gray-200 p-2 font-semibold">
-          Work Centers
-        </div>
-        <div className="flex-1 overflow-x-auto">
-          <div
-            className="relative"
-            style={{ height: `${HEADER_HEIGHT}px`, width: `${totalWidth}px` }}
-          >
-            {timeMarkers.map((marker, index) => {
+    <div className="relative max-h-[600px] overflow-auto rounded-lg border border-border bg-card">
+      <div className="relative" style={{ width: `${192 + totalWidth}px`, minWidth: '100%' }}>
+        {/* Timeline Header */}
+        <div className="bg-muted sticky top-0 z-30 flex border-b border-border">
+          <div className="bg-muted sticky left-0 z-40 w-48 flex-shrink-0 border-r border-border p-2 font-semibold">
+            Work Centers
+          </div>
+          <div className="relative flex-none" style={{ height: `${HEADER_HEIGHT}px`, width: `${totalWidth}px` }}>
+            {labeledMarkers.map((marker, index) => {
               const x = datetimeToPixel(marker.toISOString(), timelineConfig);
               const isNoonOrMidnight = marker.hour() === 0 || marker.hour() === 12;
 
@@ -102,41 +104,25 @@ export const GanttChart: React.FC<GanttChartProps> = ({
                   style={{ left: `${x}px`, top: 0 }}
                 >
                   <div
-                    className={`text-xs ${isNoonOrMidnight ? 'font-semibold' : 'text-gray-500'
+                    className={`whitespace-nowrap text-xs ${isNoonOrMidnight ? 'font-semibold' : 'text-muted-foreground'
                       }`}
                   >
                     {formatTimelineLabel(marker, 'hour')}
                   </div>
                   {marker.hour() === 0 && (
-                    <div className="text-xs text-gray-600 font-medium">
+                    <div className="text-muted-foreground text-xs font-medium">
                       {marker.format('MMM DD')}
                     </div>
                   )}
                 </div>
               );
             })}
-          </div>
         </div>
-      </div>
-
-      {/* Work Center Rows */}
-      <div className="overflow-auto" style={{ maxHeight: '600px' }}>
-        <div className="flex flex-col">
-          {workCenters.map((workCenter) => (
-            <WorkCenterRow
-              key={workCenter.id}
-              workCenter={workCenter}
-              operations={operationsByWorkCenter[workCenter.id] || []}
-              timelineConfig={timelineConfig}
-              rowHeight={ROW_HEIGHT}
-              onReschedule={onReschedule}
-              onOperationClick={onOperationClick}
-            />
-          ))}
         </div>
 
-        {/* Grid Lines */}
-        <div className="absolute inset-0 pointer-events-none">
+        {/* Work Center Rows and contained timeline grid */}
+        <div className="relative min-h-44">
+          <div className="pointer-events-none absolute inset-y-0 left-48 z-0" style={{ width: `${totalWidth}px` }}>
           {timeMarkers.map((marker, index) => {
             const x = datetimeToPixel(marker.toISOString(), timelineConfig);
             const isDay = marker.hour() === 0;
@@ -144,15 +130,35 @@ export const GanttChart: React.FC<GanttChartProps> = ({
             return (
               <div
                 key={index}
-                className="absolute top-0 bottom-0 border-l"
+                className="absolute inset-y-0 border-l"
                 style={{
                   left: `${x}px`,
-                  borderColor: isDay ? '#d9d9d9' : '#f0f0f0',
+                  borderColor: isDay ? 'var(--border)' : 'color-mix(in oklch, var(--border) 45%, transparent)',
                   borderWidth: isDay ? '1px' : '1px',
                 }}
               />
             );
           })}
+          </div>
+          {workCenters.length === 0 ? (
+            <div className="relative z-10 grid min-h-44 place-items-center pl-48">
+              <div className="bg-card/90 rounded-lg border border-dashed px-6 py-5 text-center backdrop-blur-sm">
+                <p className="text-sm font-medium">No work centers in this view</p>
+                <p className="text-muted-foreground mt-1 text-xs">Adjust the date or work-center filter to load scheduled operations.</p>
+              </div>
+            </div>
+          ) : workCenters.map((workCenter) => (
+            <WorkCenterRow
+              key={workCenter.id}
+              workCenter={workCenter}
+              operations={operationsByWorkCenter[workCenter.id] || []}
+              timelineConfig={timelineConfig}
+              timelineWidth={totalWidth}
+              rowHeight={ROW_HEIGHT}
+              onReschedule={onReschedule}
+              onOperationClick={onOperationClick}
+            />
+          ))}
         </div>
       </div>
     </div>

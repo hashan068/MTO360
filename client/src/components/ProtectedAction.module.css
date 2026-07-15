@@ -1,0 +1,18 @@
+.locked {
+  display: inline-block;
+  position: relative;
+}
+
+.content {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.overlay {
+  align-items: center;
+  color: var(--ant-color-text-tertiary);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  position: absolute;
+}

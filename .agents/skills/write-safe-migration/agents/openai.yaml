@@ -1,0 +1,4 @@
+interface:
+  display_name: "Write Safe Migration"
+  short_description: "Create and rehearse safe Alembic migrations"
+  default_prompt: "Use $write-safe-migration to create and verify a non-destructive MTO360 migration."

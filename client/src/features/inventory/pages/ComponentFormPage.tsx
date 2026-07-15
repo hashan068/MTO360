@@ -1,4 +1,4 @@
-import { App as AntdApp, Button, Card, Form, Input, InputNumber, Select, Space, Typography } from 'antd';
+import { App as UIApp, Button, Card, Form, Input, InputNumber, Select, Space, Typography } from 'antd';
 import { useEffect } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -14,7 +14,7 @@ interface ComponentFormValues extends ComponentCreatePayload {}
 
 const ComponentFormPage = () => {
   const [form] = Form.useForm<ComponentFormValues>();
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const isEditMode = Boolean(id);

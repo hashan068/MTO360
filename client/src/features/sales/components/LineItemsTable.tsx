@@ -1,5 +1,5 @@
 import { Table, Typography, InputNumber, Select, Button, Space } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType as ColumnsType } from 'antd';
 import { DeleteOutlined } from '@ant-design/icons';
 import { formatCurrency } from '@/shared/utils/format';
 import type { Product } from '@/features/sales/types';

@@ -1,0 +1,7 @@
+.header { width: 100%; }
+.copy { min-width: 0; }
+.eyebrow { color: var(--ant-color-primary); display: block; font-size: var(--ant-font-size-sm); font-weight: 600; letter-spacing: 0.12em; margin-bottom: 4px; text-transform: uppercase; }
+.title { margin: 0 !important; }
+.description { margin: 8px 0 0 !important; max-width: 760px; }
+.actions { flex: 0 0 auto; }
+@media (max-width: 575px) { .header { align-items: stretch !important; flex-direction: column; } .actions { width: 100%; } }

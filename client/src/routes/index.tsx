@@ -1,17 +1,17 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, RouteObject, useRoutes } from 'react-router-dom';
-import ProtectedRoute from '@/features/auth/routes/ProtectedRoute';
 import FullScreenLoader from '@/shared/components/feedback/FullScreenLoader';
-import AppLayout from '@/shared/components/layout/AppLayout';
 import { inventoryRoutes } from '@/features/inventory/routes';
 import { salesRoutes } from '@/features/sales/routes';
 import { manufacturingRoutes } from '@/features/manufacturing/routes';
 import { qualityRoutes } from '@/features/quality/routes';
-import { procurementRoutes } from '@/features/procurement';
+import { procurementRoutes } from '@/features/procurement/routes';
 
 const DashboardPage = lazy(() => import('@/features/dashboard/pages/DashboardPage'));
 const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'));
 const NotFoundPage = lazy(() => import('@/shared/pages/NotFoundPage'));
+const ProtectedRoute = lazy(() => import('@/features/auth/routes/ProtectedRoute'));
+const AppLayout = lazy(() => import('@/shared/components/layout/AppLayout'));
 
 const routes: RouteObject[] = [
   {

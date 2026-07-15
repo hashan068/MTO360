@@ -3,7 +3,7 @@
  */
 import { DollarOutlined, LineChartOutlined, PieChartOutlined } from '@ant-design/icons';
 import { Card, Typography, Row, Col, Statistic, DatePicker, Select, Space, Table } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType as ColumnsType } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import dayjs from 'dayjs';

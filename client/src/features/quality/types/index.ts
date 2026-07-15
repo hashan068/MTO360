@@ -130,15 +130,36 @@ export interface QualityMetrics {
 }
 
 export interface QualityDashboard {
-  metrics: QualityMetrics;
-  recent_defects: Defect[];
-  overdue_ncrs: NCR[];
-  active_holds: QualityHold[];
+  summary: {
+    first_pass_yield: number;
+    defect_rate: number;
+    cost_of_quality: number;
+    rework_rate: number;
+    open_ncrs: number;
+    open_capas: number;
+    active_holds: number;
+  };
+  alerts: {
+    overdue_ncrs: number;
+    overdue_capas: number;
+    critical_defects: number;
+  };
   trends: {
-    date: string;
-    fpy: number;
-    defects: number;
-  }[];
+    defect_breakdown: Record<string, number>;
+    ncr_status_breakdown: Record<string, number>;
+    capa_status_breakdown: Record<string, number>;
+  };
+  recent_items: {
+    defects: Array<{ id: number; defect_number: string; severity: string }>;
+    ncrs: Array<{ id: number; ncr_number: string; status: string }>;
+  };
+  period_days: number;
+}
+
+export interface QualityTrendPoint {
+  period: string;
+  value: number;
+  date: string;
 }
 
 // Request/Response Types

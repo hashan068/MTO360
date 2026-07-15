@@ -1,7 +1,7 @@
 """
 Pydantic schemas for Procurement module
 """
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from typing import Optional, List
 from datetime import datetime, date
 from decimal import Decimal
@@ -46,8 +46,7 @@ class SupplierPerformanceResponse(SupplierPerformanceBase):
     created_at: datetime
     updated_at: Optional[datetime] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class SupplierRankingResponse(BaseModel):
@@ -61,8 +60,7 @@ class SupplierRankingResponse(BaseModel):
     total_spend: Decimal
     category: Optional[str] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ============================================================================
@@ -110,8 +108,7 @@ class ProcurementRFQResponse(ProcurementRFQBase):
     component_name: Optional[str] = None
     quotes_count: Optional[int] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class SupplierQuoteBase(BaseModel):
@@ -160,8 +157,7 @@ class SupplierQuoteResponse(SupplierQuoteBase):
     total_price: Optional[Decimal] = None
     delivery_date: Optional[date] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class QuoteComparisonItem(BaseModel):
@@ -242,8 +238,7 @@ class ContractPricingResponse(ContractPricingBase):
     created_at: datetime
     updated_at: Optional[datetime] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class SupplierContractBase(BaseModel):
@@ -298,8 +293,7 @@ class SupplierContractResponse(SupplierContractBase):
     pricing_items_count: Optional[int] = None
     days_until_expiry: Optional[int] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ============================================================================
@@ -355,8 +349,7 @@ class ComponentInventoryPolicyResponse(ComponentInventoryPolicyBase):
     component_name: Optional[str] = None
     current_stock: Optional[int] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ComponentBelowROPResponse(BaseModel):
@@ -397,8 +390,7 @@ class DemandForecastResponse(DemandForecastBase):
     created_at: datetime
     updated_at: Optional[datetime] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ABCAnalysisComponentItem(BaseModel):
@@ -447,8 +439,7 @@ class ComponentPriceHistoryResponse(ComponentPriceHistoryBase):
     supplier_name: Optional[str] = None
     price_change_pct: Optional[Decimal] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class PriceHistoryResponse(BaseModel):
@@ -514,8 +505,7 @@ class ProcurementBudgetResponse(ProcurementBudgetBase):
     status: str  # on_track, at_risk, over_budget
     projected_annual: Optional[Decimal] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class BudgetTrackingResponse(BaseModel):

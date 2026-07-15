@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { Table, Tag, Button } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType as ColumnsType } from 'antd';
 import { useWorkCenterQueue } from '../hooks/useShopFloor';
 import { OperationExecutionModal } from './OperationExecutionModal';
 import type { WorkCenterQueueItem } from '@/types/manufacturing';

@@ -1,6 +1,6 @@
 import { PlusOutlined } from '@ant-design/icons';
 import {
-  App as AntdApp,
+  App as UIApp,
   Button,
   Card,
   Drawer,
@@ -12,7 +12,7 @@ import {
   Tag,
   Typography,
 } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType as ColumnsType } from 'antd';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { billOfMaterialsApi, manufacturingOrdersApi, materialRequisitionsApi } from '@/features/manufacturing/api';
@@ -31,7 +31,7 @@ const statusColor: Record<MaterialRequisition['status'], string> = {
 };
 
 const MaterialRequisitionsPage = () => {
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
   const [isDrawerOpen, setDrawerOpen] = useState(false);
   const [form] = Form.useForm<MaterialRequisitionCreatePayload>();
   const [selectedItems, setSelectedItems] = useState<MaterialRequisitionItem[] | null>(null);

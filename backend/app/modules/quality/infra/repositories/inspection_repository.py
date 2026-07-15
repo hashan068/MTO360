@@ -2,7 +2,7 @@
 Inspection Repositories - Infrastructure Layer
 """
 from typing import Optional, List
-from datetime import datetime
+from datetime import UTC, datetime
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import and_
 
@@ -83,7 +83,7 @@ class InspectionResultRepository(InspectionResultRepositoryProtocol):
     def create(self, **kwargs) -> InspectionResult:
         """Create a new inspection result"""
         if 'inspection_date' not in kwargs:
-            kwargs['inspection_date'] = datetime.utcnow()
+            kwargs['inspection_date'] = datetime.now(UTC)
         
         inspection_result = InspectionResult(**kwargs)
         self.db.add(inspection_result)
@@ -114,6 +114,7 @@ class InspectionResultRepository(InspectionResultRepositoryProtocol):
         return self.db.query(InspectionResult).options(
             joinedload(InspectionResult.inspection_point),
             joinedload(InspectionResult.mo_operation),
+            joinedload(InspectionResult.inspector),
         ).filter(
             InspectionResult.inspector_id == inspector_id
         ).order_by(InspectionResult.inspection_date.desc()).offset(skip).limit(limit).all()

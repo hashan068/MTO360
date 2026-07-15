@@ -1,0 +1,23 @@
+.card {
+  height: 100%;
+}
+
+.icon {
+  align-items: center;
+  border-radius: var(--ant-border-radius-lg);
+  display: inline-flex;
+  font-size: 20px;
+  height: 40px;
+  justify-content: center;
+  width: 40px;
+}
+
+.primary { background: var(--ant-color-primary-bg); color: var(--ant-color-primary); }
+.success { background: var(--ant-color-success-bg); color: var(--ant-color-success); }
+.warning { background: var(--ant-color-warning-bg); color: var(--ant-color-warning); }
+.destructive { background: var(--ant-color-error-bg); color: var(--ant-color-error); }
+
+.footer {
+  font-size: var(--ant-font-size-sm);
+  margin-top: var(--ant-margin-md);
+}

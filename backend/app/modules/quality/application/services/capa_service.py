@@ -3,7 +3,7 @@ CAPA (Corrective Action) Service - Application Layer
 Business logic for CAPA management
 """
 from typing import Optional, List, Dict, Any
-from datetime import datetime
+from datetime import UTC, datetime
 from sqlalchemy.orm import Session
 
 from app.models.quality import CorrectiveAction, CAPAStatusEnum, ActionTypeEnum
@@ -165,7 +165,7 @@ class CAPAService:
             capa_id,
             status=CAPAStatusEnum.VERIFIED,
             effectiveness_verification=data.effectiveness_verification,
-            verification_date=datetime.utcnow(),
+            verification_date=datetime.now(UTC),
             verified_by_id=data.verified_by_id
         )
     
@@ -185,7 +185,7 @@ class CAPAService:
         return self.capa_repo.update(
             capa_id,
             status=CAPAStatusEnum.CLOSED,
-            closed_date=datetime.utcnow(),
+            closed_date=datetime.now(UTC),
             closed_by_id=data.closed_by_id
         )
     

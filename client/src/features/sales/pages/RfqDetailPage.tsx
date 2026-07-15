@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  App as AntdApp,
+  App as UIApp,
   Button,
   Card,
   Descriptions,
@@ -13,7 +13,7 @@ import {
   Modal,
   Table,
 } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType as ColumnsType } from 'antd';
 import { ArrowLeftOutlined, EditOutlined, CheckOutlined } from '@ant-design/icons';
 import { rfqsApi, productsApi } from '@/features/sales/api';
 import type { RFQ, RFQUpdatePayload, Product, QuotationSummary } from '@/features/sales/types';
@@ -24,7 +24,7 @@ const RfqDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
   const [isEditing, setIsEditing] = useState(false);
   const [showConvertModal, setShowConvertModal] = useState(false);
 

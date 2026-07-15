@@ -1,7 +1,7 @@
 /**
  * Quality Management API Client
  */
-import axios from 'axios';
+import api from '@/shared/api/client';
 import type {
   InspectionPoint,
   InspectionResultType,
@@ -11,6 +11,7 @@ import type {
   QualityHold,
   QualityDashboard,
   QualitySummary,
+  QualityTrendPoint,
   RecordInspectionRequest,
   CreateDefectRequest,
   CreateNCRRequest,
@@ -23,23 +24,23 @@ export const qualityApi = {
 
   // Inspection Points
   getInspectionPoints: async (): Promise<InspectionPoint[]> => {
-    const { data } = await axios.get(`${API_BASE}/inspections/points`);
+    const { data } = await api.get(`${API_BASE}/inspections/points`);
     return data;
   },
 
   getInspectionPoint: async (id: number): Promise<InspectionPoint> => {
-    const { data } = await axios.get(`${API_BASE}/inspections/points/${id}`);
+    const { data } = await api.get(`${API_BASE}/inspections/points/${id}`);
     return data;
   },
 
   // Inspection Results
   getMyInspections: async (): Promise<InspectionResultType[]> => {
-    const { data } = await axios.get(`${API_BASE}/inspections/my-assignments`);
+    const { data } = await api.get(`${API_BASE}/inspections/my-assignments`);
     return data;
   },
 
   recordInspection: async (request: RecordInspectionRequest): Promise<InspectionResultType> => {
-    const { data } = await axios.post(`${API_BASE}/inspections/results`, request);
+    const { data } = await api.post(`${API_BASE}/inspections/results`, request);
     return data;
   },
 
@@ -48,7 +49,7 @@ export const qualityApi = {
     operation_id?: number;
     result?: string;
   }): Promise<InspectionResultType[]> => {
-    const { data } = await axios.get(`${API_BASE}/inspections/results`, { params: filters });
+    const { data } = await api.get(`${API_BASE}/inspections/results`, { params: filters });
     return data;
   },
 
@@ -60,22 +61,22 @@ export const qualityApi = {
     search?: string;
     mo_id?: number;
   }): Promise<Defect[]> => {
-    const { data } = await axios.get(`${API_BASE}/defects/search`, { params: filters });
+    const { data } = await api.get(`${API_BASE}/defects/search`, { params: filters });
     return data;
   },
 
   getDefect: async (id: number): Promise<Defect> => {
-    const { data } = await axios.get(`${API_BASE}/defects/${id}`);
+    const { data } = await api.get(`${API_BASE}/defects/${id}`);
     return data;
   },
 
   createDefect: async (request: CreateDefectRequest): Promise<Defect> => {
-    const { data } = await axios.post(`${API_BASE}/defects`, request);
+    const { data } = await api.post(`${API_BASE}/defects`, request);
     return data;
   },
 
   closeDefect: async (id: number, resolution: string): Promise<Defect> => {
-    const { data } = await axios.post(`${API_BASE}/defects/${id}/close`, { resolution });
+    const { data } = await api.post(`${API_BASE}/defects/${id}/close`, { resolution });
     return data;
   },
 
@@ -88,7 +89,7 @@ export const qualityApi = {
     description: string,
     createNcr: boolean = false
   ): Promise<Defect> => {
-    const { data } = await axios.post(`/api/shop-floor/quality/defects`, {
+    const { data } = await api.post(`/api/shop-floor/quality/defects`, {
       mo_operation_id: moOperationId,
       defect_type: defectType,
       severity,
@@ -106,17 +107,17 @@ export const qualityApi = {
     priority?: string;
     owner_id?: number;
   }): Promise<NCR[]> => {
-    const { data } = await axios.get(`${API_BASE}/ncrs/search`, { params: filters });
+    const { data } = await api.get(`${API_BASE}/ncrs/search`, { params: filters });
     return data;
   },
 
   getNCR: async (id: number): Promise<NCR> => {
-    const { data } = await axios.get(`${API_BASE}/ncrs/${id}`);
+    const { data } = await api.get(`${API_BASE}/ncrs/${id}`);
     return data;
   },
 
   createNCR: async (request: CreateNCRRequest): Promise<NCR> => {
-    const { data } = await axios.post(`${API_BASE}/ncrs`, request);
+    const { data } = await api.post(`${API_BASE}/ncrs`, request);
     return data;
   },
 
@@ -124,7 +125,7 @@ export const qualityApi = {
     root_cause_analysis: string;
     containment_action: string;
   }): Promise<NCR> => {
-    const { data: response } = await axios.post(`${API_BASE}/ncrs/${id}/start-investigation`, data);
+    const { data: response } = await api.post(`${API_BASE}/ncrs/${id}/start-investigation`, data);
     return response;
   },
 
@@ -132,17 +133,17 @@ export const qualityApi = {
     disposition: string;
     cost?: number;
   }): Promise<NCR> => {
-    const { data: response } = await axios.post(`${API_BASE}/ncrs/${id}/approve`, data);
+    const { data: response } = await api.post(`${API_BASE}/ncrs/${id}/approve`, data);
     return response;
   },
 
   closeNCR: async (id: number): Promise<NCR> => {
-    const { data } = await axios.post(`${API_BASE}/ncrs/${id}/close`);
+    const { data } = await api.post(`${API_BASE}/ncrs/${id}/close`);
     return data;
   },
 
   getOverdueNCRs: async (): Promise<NCR[]> => {
-    const { data } = await axios.get(`${API_BASE}/ncrs/overdue`);
+    const { data } = await api.get(`${API_BASE}/ncrs/overdue`);
     return data;
   },
 
@@ -152,14 +153,14 @@ export const qualityApi = {
     status?: string;
     owner_id?: number;
   }): Promise<CAPA[]> => {
-    const { data } = await axios.get(`${API_BASE}/capas/`, {
+    const { data } = await api.get(`${API_BASE}/capas/`, {
       params: { status_filter: filters?.status, owner_id: filters?.owner_id },
     });
     return data;
   },
 
   getCAPA: async (id: number): Promise<CAPA> => {
-    const { data } = await axios.get(`${API_BASE}/capas/${id}`);
+    const { data } = await api.get(`${API_BASE}/capas/${id}`);
     return data;
   },
 
@@ -170,7 +171,7 @@ export const qualityApi = {
     owner_id: number;
     ncr_id?: number;
   }): Promise<CAPA> => {
-    const { data: response } = await axios.post(`${API_BASE}/capas`, data);
+    const { data: response } = await api.post(`${API_BASE}/capas`, data);
     return response;
   },
 
@@ -178,12 +179,12 @@ export const qualityApi = {
     verification_notes: string;
     is_effective: boolean;
   }): Promise<CAPA> => {
-    const { data: response } = await axios.post(`${API_BASE}/capas/${id}/verify`, data);
+    const { data: response } = await api.post(`${API_BASE}/capas/${id}/verify`, data);
     return response;
   },
 
   closeCAPA: async (id: number): Promise<CAPA> => {
-    const { data } = await axios.post(`${API_BASE}/capas/${id}/close`);
+    const { data } = await api.post(`${API_BASE}/capas/${id}/close`);
     return data;
   },
 
@@ -193,12 +194,12 @@ export const qualityApi = {
     status?: string;
     mo_id?: number;
   }): Promise<QualityHold[]> => {
-    const { data } = await axios.get(`${API_BASE}/holds`, { params: filters });
+    const { data } = await api.get(`${API_BASE}/holds`, { params: filters });
     return data;
   },
 
   getActiveHolds: async (): Promise<QualityHold[]> => {
-    const { data } = await axios.get(`${API_BASE}/holds/active`);
+    const { data } = await api.get(`${API_BASE}/holds/active`);
     return data;
   },
 
@@ -208,12 +209,12 @@ export const qualityApi = {
     component_id?: number;
     hold_reason: string;
   }): Promise<QualityHold> => {
-    const { data: response } = await axios.post(`${API_BASE}/holds`, data);
+    const { data: response } = await api.post(`${API_BASE}/holds`, data);
     return response;
   },
 
   releaseHold: async (id: number, releaseNotes: string): Promise<QualityHold> => {
-    const { data } = await axios.post(`${API_BASE}/holds/${id}/release`, {
+    const { data } = await api.post(`${API_BASE}/holds/${id}/release`, {
       release_notes: releaseNotes,
     });
     return data;
@@ -222,28 +223,48 @@ export const qualityApi = {
   // ==================== Analytics ====================
 
   getDashboard: async (daysBack: number = 30): Promise<QualityDashboard> => {
-    const { data } = await axios.get(`${API_BASE}/analytics/dashboard`, {
+    const { data } = await api.get(`${API_BASE}/analytics/dashboard`, {
       params: { days_back: daysBack },
     });
     return data;
   },
 
   getFirstPassYield: async (daysBack: number = 30): Promise<number> => {
-    const { data } = await axios.get(`${API_BASE}/analytics/first-pass-yield`, {
-      params: { days_back: daysBack },
+    const endDate = new Date();
+    const startDate = new Date(endDate);
+    startDate.setDate(endDate.getDate() - daysBack);
+    const { data } = await api.get<{ first_pass_yield: number }>(`${API_BASE}/analytics/metrics/first-pass-yield`, {
+      params: { start_date: startDate.toISOString(), end_date: endDate.toISOString() },
     });
-    return data;
+    return Number(data.first_pass_yield) || 0;
+  },
+
+  getTrend: async (
+    metric: 'fpy' | 'defect_rate',
+    weeksBack: number = 12,
+  ): Promise<QualityTrendPoint[]> => {
+    const { data } = await api.get<unknown>(`${API_BASE}/analytics/trends/${metric}`, {
+      params: { period: 'weekly', weeks_back: weeksBack },
+    });
+    if (!Array.isArray(data)) return [];
+    return data.flatMap((item) => {
+      if (!item || typeof item !== 'object') return [];
+      const point = item as Partial<QualityTrendPoint>;
+      const value = Number(point.value);
+      if (typeof point.date !== 'string' || !Number.isFinite(value)) return [];
+      return [{ period: String(point.period ?? ''), date: point.date, value }];
+    });
   },
 
   // ==================== Quality Summaries ====================
 
   getOperationQualitySummary: async (operationId: number) => {
-    const { data } = await axios.get(`/api/shop-floor/quality/operations/${operationId}/quality-summary`);
+    const { data } = await api.get(`/api/shop-floor/quality/operations/${operationId}/quality-summary`);
     return data;
   },
 
   getMOQualitySummary: async (moId: number): Promise<QualitySummary> => {
-    const { data } = await axios.get(`/api/shop-floor/quality/manufacturing-orders/${moId}/quality-summary`);
+    const { data } = await api.get(`/api/shop-floor/quality/manufacturing-orders/${moId}/quality-summary`);
     return data;
   },
 };

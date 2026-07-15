@@ -33,7 +33,7 @@ export const QuickInspectionModal = ({
       message.success('Inspection recorded successfully');
       form.resetFields();
       onClose();
-    } catch (error) {
+    } catch {
       message.error('Failed to record inspection');
     }
   };

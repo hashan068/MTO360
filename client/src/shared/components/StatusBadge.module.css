@@ -1,0 +1,55 @@
+.badge {
+  border-color: currentcolor;
+  font-weight: 600;
+  text-transform: lowercase;
+}
+
+.neutral {
+  background: #fafafa;
+  color: #434343;
+}
+
+.information {
+  background: #e6f4ff;
+  color: #003a8c;
+}
+
+.success {
+  background: #f6ffed;
+  color: #135200;
+}
+
+.warning {
+  background: #fffbe6;
+  color: #874d00;
+}
+
+.danger {
+  background: #fff1f0;
+  color: #a8071a;
+}
+
+:global(.dark) .neutral {
+  background: #303030;
+  color: #f0f0f0;
+}
+
+:global(.dark) .information {
+  background: #112a45;
+  color: #bae0ff;
+}
+
+:global(.dark) .success {
+  background: #162312;
+  color: #d9f7be;
+}
+
+:global(.dark) .warning {
+  background: #2b2111;
+  color: #ffe58f;
+}
+
+:global(.dark) .danger {
+  background: #2a1215;
+  color: #ffccc7;
+}

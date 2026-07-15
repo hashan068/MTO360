@@ -2,7 +2,7 @@
 Contract Service - Contract lifecycle and pricing management
 """
 from typing import List, Optional, Dict
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_
@@ -86,9 +86,8 @@ class ContractService:
             self.db.add(pricing)
         
         await self.db.commit()
-        await self.db.refresh(contract)
-        
-        return contract
+        populated_contract = await self.contract_repo.get_by_id(contract.id, include_pricing=True)
+        return populated_contract
     
     async def activate_contract(self, contract_id: int, approved_by: int) -> SupplierContract:
         """Activate a contract"""
@@ -103,7 +102,7 @@ class ContractService:
         update_data = {
             'status': ContractStatusEnum.ACTIVE,
             'approved_by': approved_by,
-            'approved_at': datetime.utcnow()
+            'approved_at': datetime.now(UTC)
         }
         
         return await self.contract_repo.update(contract_id, update_data)
@@ -238,7 +237,7 @@ class ContractService:
         
         update_data = {
             'status': ContractStatusEnum.CANCELLED,
-            'cancelled_at': datetime.utcnow(),
+            'cancelled_at': datetime.now(UTC),
             'cancellation_reason': reason
         }
         

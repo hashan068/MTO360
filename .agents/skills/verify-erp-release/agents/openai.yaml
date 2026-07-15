@@ -1,0 +1,4 @@
+interface:
+  display_name: "Verify ERP Release"
+  short_description: "Verify complete MTO360 release readiness"
+  default_prompt: "Use $verify-erp-release to run MTO360 release gates and report evidence."

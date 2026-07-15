@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient, type UseQueryOptions } from '@tanstack/react-query';
-import { App as AntdApp } from 'antd';
+import { App as UIApp } from 'antd';
 import type { AxiosError } from 'axios';
 import { quotationsApi } from '@/features/sales/api';
 import type {
@@ -57,7 +57,7 @@ export const useQuotation = (
  */
 export const useCreateQuotation = () => {
   const queryClient = useQueryClient();
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
 
   return useMutation<Quotation, AxiosError, QuotationCreatePayload>({
     mutationFn: (payload) => quotationsApi.create(payload),
@@ -77,7 +77,7 @@ export const useCreateQuotation = () => {
  */
 export const useUpdateQuotation = () => {
   const queryClient = useQueryClient();
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
 
   return useMutation<Quotation, AxiosError, { id: number; payload: QuotationUpdatePayload }>({
     mutationFn: ({ id, payload }) => quotationsApi.update(id, payload),
@@ -98,7 +98,7 @@ export const useUpdateQuotation = () => {
  */
 export const useUpdateQuotationStatus = () => {
   const queryClient = useQueryClient();
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
 
   return useMutation<
     Quotation,
@@ -146,7 +146,7 @@ export const useUpdateQuotationStatus = () => {
  */
 export const useDeleteQuotation = () => {
   const queryClient = useQueryClient();
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
 
   return useMutation<void, AxiosError, number>({
     mutationFn: (id) => quotationsApi.remove(id),
@@ -166,7 +166,7 @@ export const useDeleteQuotation = () => {
  */
 export const useConvertQuotationToSalesOrder = () => {
   const queryClient = useQueryClient();
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
 
   return useMutation<SalesOrder, AxiosError, number>({
     mutationFn: (quotationId) => quotationsApi.convertToSalesOrder(quotationId),

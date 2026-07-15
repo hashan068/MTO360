@@ -34,9 +34,7 @@ async def get_user_permissions(user_id: int, db: AsyncSession) -> Set[str]:
     
     # If superuser, grant all permissions
     if user.is_superuser:
-        all_permissions_query = select(Permission.code)
-        all_permissions_result = await db.execute(all_permissions_query)
-        return set(all_permissions_result.scalars().all())
+        return {"*"}
     
     # Collect permissions from all roles
     permissions: Set[str] = set()
@@ -60,7 +58,29 @@ async def check_user_permission(user_id: int, permission_code: str, db: AsyncSes
         True if user has the permission, False otherwise
     """
     user_permissions = await get_user_permissions(user_id, db)
-    return permission_code in user_permissions
+    return "*" in user_permissions or permission_code in user_permissions
+
+
+def require_permission_prefixes(*prefixes: str):
+    """Require at least one permission in a bounded-context namespace."""
+
+    async def permission_dependency(
+        user_id: int = Depends(get_current_user_id),
+        db: AsyncSession = Depends(get_db),
+    ) -> None:
+        permissions = await get_user_permissions(user_id, db)
+        if "*" in permissions or any(
+            permission.startswith(prefix)
+            for permission in permissions
+            for prefix in prefixes
+        ):
+            return
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Permission denied for this module.",
+        )
+
+    return permission_dependency
 
 
 def require_permission(permission_code: str):
@@ -113,7 +133,7 @@ def require_any_permission(permission_codes: List[str]):
     ) -> None:
         user_permissions = await get_user_permissions(user_id, db)
         
-        has_any = any(perm in user_permissions for perm in permission_codes)
+        has_any = "*" in user_permissions or any(perm in user_permissions for perm in permission_codes)
         
         if not has_any:
             raise HTTPException(
@@ -140,7 +160,7 @@ def require_all_permissions(permission_codes: List[str]):
     ) -> None:
         user_permissions = await get_user_permissions(user_id, db)
         
-        has_all = all(perm in user_permissions for perm in permission_codes)
+        has_all = "*" in user_permissions or all(perm in user_permissions for perm in permission_codes)
         
         if not has_all:
             raise HTTPException(

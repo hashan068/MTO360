@@ -15,6 +15,23 @@ export const useFirstPassYield = (daysBack: number = 30) => {
   });
 };
 
+export const useQualityTrend = (metric: 'fpy' | 'defect_rate', weeksBack = 12) => {
+  return useQuery({
+    queryKey: ['quality', 'trend', metric, weeksBack],
+    queryFn: () => qualityApi.getTrend(metric, weeksBack),
+  });
+};
+
+export const useOverdueNCRs = () => useQuery({
+  queryKey: ['quality', 'ncrs', 'overdue'],
+  queryFn: qualityApi.getOverdueNCRs,
+});
+
+export const useRecentDefects = () => useQuery({
+  queryKey: ['quality', 'defects', 'recent'],
+  queryFn: async () => (await qualityApi.getDefects()).slice(0, 10),
+});
+
 export const useActiveHolds = () => {
   return useQuery({
     queryKey: ['quality', 'holds', 'active'],

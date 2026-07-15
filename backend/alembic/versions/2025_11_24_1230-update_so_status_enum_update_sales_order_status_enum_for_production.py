@@ -17,6 +17,7 @@ from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
+from app.config.migrations import skip_incremental_migration
 
 
 # revision identifiers, used by Alembic.
@@ -27,6 +28,8 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
+    if skip_incremental_migration(op.get_bind()):
+        return
     """
     Update SalesOrderStatusEnum to add production-related statuses.
     

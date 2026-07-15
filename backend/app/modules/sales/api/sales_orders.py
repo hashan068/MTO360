@@ -1,7 +1,7 @@
 """
 Sales Order API endpoints
 """
-from typing import List, Optional
+from typing import List, Optional, Union
 import logging
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -12,6 +12,7 @@ from app.middleware.auth import get_current_user_id
 from app.schemas.sales import (
     SalesOrderCreate,
     SalesOrderResponse,
+    SalesOrderPage,
     SalesOrderStatusUpdate,
 )
 from app.models.sales import SalesOrderStatusEnum
@@ -28,10 +29,14 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/sales/orders", tags=["Sales Orders"])
 
 
-@router.get("/", response_model=List[SalesOrderResponse])
+@router.get("/", response_model=Union[List[SalesOrderResponse], SalesOrderPage])
 async def get_sales_orders(
     skip: int = 0,
     limit: int = 100,
+    page: Optional[int] = Query(None, ge=1),
+    page_size: int = Query(25, ge=1, le=100),
+    sort_by: str = Query("created_at", pattern="^(id|created_at|total_amount|status|delivery_date)$"),
+    sort_order: str = Query("desc", pattern="^(asc|desc)$"),
     start_date: Optional[date] = Query(None, description="Filter by start date"),
     end_date: Optional[date] = Query(None, description="Filter by end date"),
     status: Optional[SalesOrderStatusEnum] = Query(None, description="Filter by sales order status"),
@@ -40,13 +45,17 @@ async def get_sales_orders(
 ):
     """Get all sales orders with filtering and search"""
     service = SalesOrderService(db)
+    effective_skip = (page - 1) * page_size if page is not None else skip
+    effective_limit = page_size if page is not None else min(limit, 200)
     orders = await service.get_sales_orders(
-        skip=skip,
-        limit=limit,
+        skip=effective_skip,
+        limit=effective_limit,
         start_date=start_date,
         end_date=end_date,
         status_filter=status,
         search=search,
+        sort_by=sort_by,
+        sort_order=sort_order,
     )
     # Add customer_name and created_at_date for response
     for order in orders:
@@ -61,7 +70,15 @@ async def get_sales_orders(
             item.sales_order_item_id = item.id
         # Set computed field
         order.can_edit = service.can_edit(order)
-    return orders
+    if page is None:
+        return orders
+    total = await service.sales_order_repo.count(
+        start_date=start_date,
+        end_date=end_date,
+        status_filter=status,
+        search=search,
+    )
+    return SalesOrderPage(items=orders, total=total, page=page, page_size=page_size)
 
 
 @router.get("/{order_id}", response_model=SalesOrderResponse)

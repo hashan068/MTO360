@@ -21,7 +21,7 @@ export const CAPAForm = ({ visible, onClose, ncrId }: CAPAFormProps) => {
       message.success('CAPA created successfully');
       form.resetFields();
       onClose();
-    } catch (error) {
+    } catch {
       message.error('Failed to create CAPA');
     }
   };

@@ -3,7 +3,7 @@ Notifications module database models
 """
 from sqlalchemy import Integer, Text, ForeignKey, Boolean, DateTime, String, Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Optional
 import enum
 
@@ -34,7 +34,7 @@ class Notification(Base):
     user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=False)
     message: Mapped[str] = mapped_column(Text, nullable=False)
     read: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
+    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False)
     
     # Production-specific fields
     notification_type: Mapped[NotificationTypeEnum] = mapped_column(

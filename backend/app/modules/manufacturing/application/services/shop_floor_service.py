@@ -1,7 +1,7 @@
 """
 Shop Floor Service - Real-time operation execution and tracking
 """
-from datetime import datetime, date, timedelta
+from datetime import UTC, datetime, date, timedelta
 from typing import List, Dict, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, func, or_
@@ -96,7 +96,7 @@ class ShopFloorService:
                 )
 
         # Update operation
-        operation.actual_start = datetime.utcnow()
+        operation.actual_start = datetime.now(UTC)
         operation.status = OperationStatusEnum.IN_PROGRESS
         if operator_id:
             operation.assigned_operator_id = operator_id
@@ -169,10 +169,14 @@ class ShopFloorService:
             )
 
         # Update operation
-        operation.actual_end = datetime.utcnow()
+        operation.actual_end = datetime.now(UTC)
 
         # Calculate actual duration in minutes
-        duration = operation.actual_end - operation.actual_start
+        actual_start = operation.actual_start
+        if actual_start.tzinfo is None:
+            # SQLite loses timezone metadata; production PostgreSQL preserves it.
+            actual_start = actual_start.replace(tzinfo=UTC)
+        duration = operation.actual_end - actual_start
         operation.actual_duration_minutes = int(duration.total_seconds() / 60)
 
         operation.status = OperationStatusEnum.COMPLETED
@@ -215,7 +219,7 @@ class ShopFloorService:
             )
 
         # Add pause note
-        pause_note = f"[PAUSED at {datetime.utcnow().isoformat()}] {reason}"
+        pause_note = f"[PAUSED at {datetime.now(UTC).isoformat()}] {reason}"
         if operation.notes:
             operation.notes = f"{operation.notes}\n{pause_note}"
         else:
@@ -337,8 +341,11 @@ class ShopFloorService:
             Updated MO
         """
         # Fetch MO
+        from sqlalchemy.orm import selectinload
         result = await self.db.execute(
-            select(ManufacturingOrder).where(ManufacturingOrder.id == mo_id)
+            select(ManufacturingOrder)
+            .options(selectinload(ManufacturingOrder.sales_order_item))
+            .where(ManufacturingOrder.id == mo_id)
         )
         mo = result.scalar_one_or_none()
         if not mo:
@@ -379,6 +386,9 @@ class ShopFloorService:
             ]:
                 new_status = ManufacturingOrderStatusEnum.MR_APPROVED
 
+        # Resolve sales_order_id before session flush/commit/refresh expires the relationships
+        sales_order_id = mo.sales_order_item.order_id if mo.sales_order_item else None
+
         # Update MO status if changed
         if new_status and mo.status != new_status:
             mo.status = new_status
@@ -388,15 +398,18 @@ class ShopFloorService:
                 new_status == ManufacturingOrderStatusEnum.IN_PRODUCTION
                 and not mo.production_start_at
             ):
-                mo.production_start_at = datetime.utcnow()
+                mo.production_start_at = datetime.now(UTC)
 
             # Set end_at when all operations complete
             if new_status == ManufacturingOrderStatusEnum.COMPLETED and not mo.end_at:
-                mo.end_at = datetime.utcnow()
+                mo.end_at = datetime.now(UTC)
 
                 # Calculate actual production lead time
                 if mo.production_start_at:
-                    mo.production_lead_time = mo.end_at - mo.production_start_at
+                    production_start = mo.production_start_at
+                    if production_start.tzinfo is None:
+                        production_start = production_start.replace(tzinfo=UTC)
+                    mo.production_lead_time = mo.end_at - production_start
 
             await self.db.flush()
             await self.db.commit()
@@ -404,7 +417,7 @@ class ShopFloorService:
 
         # FIX #1: Automatically update sales order when MO status changes
         # This ensures delivery dates and SO statuses stay in sync with production
-        if mo.sales_order_id:
+        if sales_order_id:
             try:
                 from app.modules.sales.application.services.production_integration_service import (
                     ProductionIntegrationService,
@@ -412,13 +425,13 @@ class ShopFloorService:
                 
                 # Update sales order delivery date and status based on production
                 sales_integration = ProductionIntegrationService(self.db)
-                await sales_integration.update_so_status_from_production(mo.sales_order_id)
+                await sales_integration.update_so_status_from_production(sales_order_id)
                 
                 # Optional: Log successful sync for debugging
                 import logging
                 logger = logging.getLogger(__name__)
                 logger.info(
-                    f"✅ Auto-synced SO {mo.sales_order_id} from MO {mo_id} status change "
+                    f"✅ Auto-synced SO {sales_order_id} from MO {mo_id} status change "
                     f"(new status: {new_status.value if new_status else 'unchanged'})"
                 )
                 
@@ -428,7 +441,7 @@ class ShopFloorService:
                 import logging
                 logger = logging.getLogger(__name__)
                 logger.error(
-                    f"Failed to auto-update sales order {mo.sales_order_id} "
+                    f"Failed to auto-update sales order {sales_order_id} "
                     f"from MO {mo_id} status change: {e}",
                     exc_info=True
                 )
@@ -597,5 +610,5 @@ class ShopFloorService:
             "blocked_operations": blocked_count or 0,
             "completed_today": completed_today_count or 0,
             "avg_utilization_pct": avg_utilization,
-            "timestamp": datetime.utcnow(),
+            "timestamp": datetime.now(UTC),
         }

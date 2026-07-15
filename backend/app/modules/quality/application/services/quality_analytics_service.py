@@ -3,7 +3,7 @@ Quality Analytics Service - Application Layer
 Business logic for quality metrics and analytics
 """
 from typing import Optional, Dict, Any, List
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from sqlalchemy.orm import Session
 
@@ -213,7 +213,7 @@ class QualityAnalyticsService:
         Get comprehensive quality dashboard data
         Includes all key metrics, trends, and alerts
         """
-        end_date = datetime.utcnow()
+        end_date = datetime.now(UTC)
         start_date = end_date - timedelta(days=days_back)
         
         # Key metrics
@@ -356,7 +356,7 @@ class QualityAnalyticsService:
         # TODO: Implement time-series grouping
         # For now, return simplified data
         
-        end_date = datetime.utcnow()
+        end_date = datetime.now(UTC)
         start_date = end_date - timedelta(weeks=weeks_back)
         
         if metric == 'fpy':

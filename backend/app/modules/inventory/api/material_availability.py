@@ -5,7 +5,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status as http_status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from pydantic import BaseModel, Field
-from datetime import datetime
+from datetime import UTC, datetime
 
 from app.config.database import get_db
 from app.middleware.auth import get_current_user_id
@@ -167,7 +167,7 @@ async def calculate_material_ready_date(
             "bom_id": bom_id,
             "quantity": quantity,
             "estimated_ready_date": ready_date,
-            "is_ready_now": ready_date is not None and ready_date <= datetime.utcnow()
+            "is_ready_now": ready_date is not None and ready_date <= datetime.now(UTC)
         }
     except ValueError as e:
         raise HTTPException(status_code=http_status.HTTP_404_NOT_FOUND, detail=str(e))

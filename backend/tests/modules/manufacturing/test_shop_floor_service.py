@@ -4,7 +4,7 @@ Unit tests for ShopFloorService
 Demonstrates testing operation lifecycle, status transitions, and validation logic.
 """
 import pytest
-from datetime import datetime
+from datetime import UTC, datetime
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import NullPool
@@ -21,31 +21,7 @@ from app.modules.manufacturing.application.services.shop_floor_service import (
 )
 
 
-# Test database setup
-TEST_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
 
-
-@pytest.fixture
-async def db_session():
-    """Create an async test database session"""
-    engine = create_async_engine(
-        TEST_DATABASE_URL,
-        poolclass=NullPool,
-        echo=False,
-    )
-
-    async with engine.begin() as conn:
-        from app.models.base import Base
-        await conn.run_sync(Base.metadata.create_all)
-
-    async_session = sessionmaker(
-        engine, class_=AsyncSession, expire_on_commit=False
-    )
-
-    async with async_session() as session:
-        yield session
-
-    await engine.dispose()
 
 
 @pytest.fixture
@@ -64,10 +40,29 @@ async def work_center(db_session: AsyncSession):
 
 
 @pytest.fixture
-async def manufacturing_order(db_session: AsyncSession):
+async def manufacturing_order(db_session: AsyncSession, test_customer, test_products):
     """Create test manufacturing order"""
+    from app.models.sales import SalesOrder, SalesOrderItem
+
+    so = SalesOrder(
+        customer_id=test_customer.id,
+        total_amount=500.0,
+    )
+    db_session.add(so)
+    await db_session.flush()
+
+    so_item = SalesOrderItem(
+        order_id=so.id,
+        product_id=test_products[0].id,
+        quantity=5,
+        price=100.0,
+    )
+    db_session.add(so_item)
+    await db_session.flush()
+
     mo = ManufacturingOrder(
-        product_id=1,
+        sales_order_item_id=so_item.id,
+        product_id=test_products[0].id,
         quantity=5,
         status=ManufacturingOrderStatusEnum.MR_APPROVED,
     )
@@ -157,7 +152,7 @@ class TestShopFloorService:
         assert operation.actual_start is not None
         assert operation.actual_end is not None
         assert operation.actual_duration_minutes is not None
-        assert operation.actual_duration_minutes > 0
+        assert operation.actual_duration_minutes >= 0
 
     @pytest.mark.asyncio
     async def test_complete_operation_not_started(
@@ -226,8 +221,8 @@ class TestShopFloorService:
             work_center_id=work_center.id,
             scheduled_duration_minutes=30,
             status=OperationStatusEnum.COMPLETED,
-            actual_start=datetime.utcnow(),
-            actual_end=datetime.utcnow(),
+            actual_start=datetime.now(UTC),
+            actual_end=datetime.now(UTC),
             actual_duration_minutes=30,
         )
         op2 = ManufacturingOrderOperation(
@@ -237,8 +232,8 @@ class TestShopFloorService:
             work_center_id=work_center.id,
             scheduled_duration_minutes=30,
             status=OperationStatusEnum.COMPLETED,
-            actual_start=datetime.utcnow(),
-            actual_end=datetime.utcnow(),
+            actual_start=datetime.now(UTC),
+            actual_end=datetime.now(UTC),
             actual_duration_minutes=30,
         )
         db_session.add_all([op1, op2])

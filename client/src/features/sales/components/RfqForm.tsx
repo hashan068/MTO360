@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Form, Input, DatePicker, Button, Space, Card, Typography, App as AntdApp } from 'antd';
+import { Form, Input, DatePicker, Button, Space, Card, Typography, App as UIApp } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import type { RFQ, RFQCreatePayload, RFQUpdatePayload, Product } from '@/features/sales/types';
@@ -30,7 +30,7 @@ export const RfqForm = ({
   isLoading = false,
   mode = 'create',
 }: RfqFormProps) => {
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
   const [form] = Form.useForm();
   const [lineItems, setLineItems] = useState<LineItem[]>([]);
 
@@ -91,7 +91,7 @@ export const RfqForm = ({
 
     try {
       await onSubmit(payload);
-    } catch (error) {
+    } catch {
       message.error('Failed to save RFQ');
     }
   };

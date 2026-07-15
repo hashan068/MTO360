@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { App as AntdApp, Button, Card, Space, Typography } from 'antd';
+import { App as UIApp, Button, Card, Space, Typography } from 'antd';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import { rfqsApi, productsApi } from '@/features/sales/api';
 import type { RFQCreatePayload, Product } from '@/features/sales/types';
@@ -9,7 +9,7 @@ import { RfqForm } from '@/features/sales/components';
 const RfqCreatePage = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { message } = AntdApp.useApp();
+  const { message } = UIApp.useApp();
 
   const { data: products = [] } = useQuery<Product[]>({
     queryKey: ['sales', 'products', 'list'],

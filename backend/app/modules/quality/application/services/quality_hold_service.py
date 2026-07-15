@@ -3,7 +3,7 @@ Quality Hold Service - Application Layer
 Business logic for quality hold management
 """
 from typing import Optional, List
-from datetime import datetime
+from datetime import UTC, datetime
 from sqlalchemy.orm import Session
 
 from app.models.quality import QualityHold, HoldStatusEnum, HoldTypeEnum
@@ -99,7 +99,7 @@ class QualityHoldService:
             hold_id,
             status=HoldStatusEnum.RELEASED,
             released_by_id=data.released_by_id,
-            released_date=datetime.utcnow(),
+            released_date=datetime.now(UTC),
             release_reason=data.release_reason
         )
         
@@ -126,7 +126,7 @@ class QualityHoldService:
             hold_id,
             status=HoldStatusEnum.CANCELLED,
             released_by_id=cancelled_by_id,
-            released_date=datetime.utcnow(),
+            released_date=datetime.now(UTC),
             release_reason=f"Cancelled: {reason}"
         )
         

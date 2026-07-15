@@ -136,8 +136,9 @@ class QuotationService:
             )
         
         await self.db.commit()
-        await self.db.refresh(quotation)
-        return quotation
+        # Fetch fully populated quotation with all relationships loaded to avoid lazy-loading exceptions
+        populated_quotation = await self.quotation_repo.get_by_id(quotation.id)
+        return populated_quotation
     
     async def update_quotation(self, quotation_id: int, **kwargs) -> Optional[Quotation]:
         """Update quotation with edit permission check"""
@@ -154,6 +155,8 @@ class QuotationService:
         quotation = await self.quotation_repo.update(quotation_id, **kwargs)
         if quotation:
             await self.db.commit()
+            # Fetch fully populated quotation
+            quotation = await self.quotation_repo.get_by_id(quotation.id)
         return quotation
     
     async def delete_quotation(self, quotation_id: int) -> bool:
@@ -187,7 +190,9 @@ class QuotationService:
         # Update status
         quotation = await self.quotation_repo.update(quotation_id, status=new_status)
         await self.db.commit()
-        return quotation
+        # Fetch fully populated quotation
+        populated_quotation = await self.quotation_repo.get_by_id(quotation.id)
+        return populated_quotation
     
     def _validate_quotation_status_transition(
         self,
@@ -294,8 +299,9 @@ class QuotationService:
             )
         
         await self.db.commit()
-        await self.db.refresh(sales_order)
-        return sales_order
+        # Fetch fully populated sales order
+        populated_order = await self.sales_order_repo.get_by_id(sales_order.id)
+        return populated_order
     
     async def send_email(
         self,

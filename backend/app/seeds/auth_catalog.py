@@ -1,0 +1,97 @@
+"""Canonical permission and role catalog shared by every seed path."""
+
+PERMISSIONS = [
+    ("sales", "sales.rfq.read", "Read sales RFQs"),
+    ("sales", "sales.rfq.write", "Create and edit sales RFQs"),
+    ("sales", "sales.quotation.read", "Read quotations"),
+    ("sales", "sales.quotation.write", "Create and edit quotations"),
+    ("sales", "sales.orders.read", "Read sales orders"),
+    ("sales", "sales.orders.create", "Create sales orders"),
+    ("sales", "sales.orders.update", "Update sales orders and workflow status"),
+    ("sales", "sales.orders.delete", "Delete eligible sales orders"),
+    ("sales", "sales.customer.read", "Read customers"),
+    ("sales", "sales.customer.write", "Manage customers"),
+    ("sales", "sales.product.read", "Read products"),
+    ("sales", "sales.product.write", "Manage products"),
+    ("manufacturing", "mfg.orders.read", "Read manufacturing orders"),
+    ("manufacturing", "mfg.orders.create", "Create manufacturing orders"),
+    ("manufacturing", "mfg.orders.update", "Update manufacturing orders"),
+    ("manufacturing", "mfg.schedule.read", "Read production schedules"),
+    ("manufacturing", "mfg.schedule.create", "Create production schedules"),
+    ("manufacturing", "mfg.schedule.update", "Reschedule production"),
+    ("manufacturing", "mfg.operation.read", "Read operations"),
+    ("manufacturing", "mfg.operation.assign", "Assign operations"),
+    ("manufacturing", "mfg.operation.execute", "Start and complete operations"),
+    ("manufacturing", "mfg.operation.block", "Block operations with a reason"),
+    ("manufacturing", "mfg.workcenter.read", "Read work centers"),
+    ("manufacturing", "mfg.workcenter.write", "Manage work centers"),
+    ("inventory", "inv.component.read", "Read inventory components"),
+    ("inventory", "inv.component.write", "Manage inventory components"),
+    ("inventory", "inv.requisition.read", "Read material and purchase requisitions"),
+    ("inventory", "inv.requisition.write", "Manage requisitions"),
+    ("procurement", "proc.po.read", "Read purchase orders"),
+    ("procurement", "proc.po.write", "Manage purchase orders"),
+    ("procurement", "proc.rfq.read", "Read procurement RFQs"),
+    ("procurement", "proc.rfq.write", "Manage procurement RFQs"),
+    ("procurement", "proc.supplier.read", "Read suppliers"),
+    ("procurement", "proc.supplier.write", "Manage suppliers"),
+    ("procurement", "proc.contract.read", "Read contracts"),
+    ("procurement", "proc.contract.write", "Manage contracts"),
+    ("quality", "qa.inspection.read", "Read inspections"),
+    ("quality", "qa.inspection.perform", "Perform inspections"),
+    ("quality", "qa.defect.read", "Read defects"),
+    ("quality", "qa.defect.write", "Log and update defects"),
+    ("quality", "qa.ncr.read", "Read NCRs"),
+    ("quality", "qa.ncr.write", "Create and investigate NCRs"),
+    ("quality", "qa.ncr.approve", "Approve NCR dispositions"),
+    ("quality", "qa.capa.read", "Read CAPAs"),
+    ("quality", "qa.capa.write", "Manage CAPAs"),
+    ("quality", "qa.holds.read", "Read quality holds"),
+    ("quality", "qa.holds.place", "Place quality holds"),
+    ("quality", "qa.holds.release", "Release quality holds"),
+    ("reporting", "reporting.read", "Read cross-module reports"),
+    ("reporting", "reporting.export", "Export approved reports"),
+    ("notifications", "notifications.read", "Read personal notifications"),
+    ("administration", "admin.users.manage", "Manage users"),
+    ("administration", "admin.roles.manage", "Manage roles and permissions"),
+    ("administration", "admin.invitations.create", "Invite production users"),
+    ("demo", "demo.session.launch", "Launch a constrained demo persona"),
+    ("platform", "platform.master.read", "Read organization and shared master data"),
+    ("administration", "admin.organization.manage", "Manage organization, site, and shared master data"),
+    ("finance", "finance.journal.read", "Read journals and ledger entries"),
+    ("finance", "finance.journal.create", "Create draft journals"),
+    ("finance", "finance.journal.post", "Post balanced journals into open fiscal periods"),
+    ("finance", "finance.period.manage", "Open and close fiscal periods"),
+    ("finance", "finance.accounts.manage", "Manage the chart of accounts"),
+    ("inventory", "inv.stock.read", "Read stock balances and immutable movements"),
+    ("inventory", "inv.stock.transact", "Post controlled inventory movements"),
+    ("platform", "platform.audit.read", "Read permission-scoped audit history"),
+    ("platform", "platform.approval.read", "Read approval policies and decisions"),
+    ("platform", "platform.approval.decide", "Approve or reject assigned business documents"),
+    ("platform", "platform.attachments.read", "Read permission-scoped attachments"),
+    ("platform", "platform.attachments.write", "Add and archive permission-scoped attachments"),
+]
+
+ROLES = {
+    "admin": ("Administrator", "Full production administration", "*"),
+    "sales_manager": ("Sales Manager", "Owns pipeline and customer commitments", ["sales.", "reporting.read", "notifications.read"]),
+    "sales_rep": ("Sales", "Runs RFQ, quotation, and order workflows", ["sales.", "notifications.read"]),
+    "production_planner": ("Planner", "Owns material and capacity planning", ["mfg.orders.", "mfg.schedule.", "mfg.operation.read", "mfg.operation.assign", "inv.", "sales.orders.read", "notifications.read"]),
+    "production_manager": ("Production Manager", "Owns production execution", ["mfg.", "inv.component.read", "qa.inspection.read", "qa.defect.read", "notifications.read"]),
+    "shop_floor_operator": ("Operator", "Executes assigned operations", ["mfg.operation.read", "mfg.operation.execute", "mfg.operation.block", "qa.defect.write", "notifications.read"]),
+    "quality_engineer": ("Quality", "Owns inspection and non-conformance workflows", ["qa.", "mfg.orders.read", "mfg.operation.read", "sales.orders.read", "notifications.read"]),
+    "procurement_manager": ("Procurement Manager", "Owns sourcing and supplier performance", ["proc.", "inv.", "reporting.read", "notifications.read"]),
+    "viewer": ("Executive", "Cross-module read-only oversight", [".read"]),
+    "finance_manager": ("Finance Manager", "Owns periods, journals, costing and financial controls", ["finance.", "platform.master.read", "platform.audit.read", "reporting.", "notifications.read"]),
+}
+
+
+def permission_matches(code: str, patterns: list[str] | str) -> bool:
+    if patterns == "*":
+        return True
+    return any(
+        (pattern.endswith(".") and code.startswith(pattern))
+        or (pattern.startswith(".") and code.endswith(pattern))
+        or code == pattern
+        for pattern in patterns
+    )

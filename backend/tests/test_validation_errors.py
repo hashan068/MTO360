@@ -112,14 +112,15 @@ class TestValidationAndErrorHandling:
         db_session,
     ):
         """Test customer active status validation"""
-        from app.models.customer import Customer
+        from app.models.sales import Customer
         
         # Create inactive customer
         inactive_customer = Customer(
             name="Inactive Customer",
             email="inactive@test.com",
             phone="123-456-7890",
-            address="Test Address",
+            street_address="Test Address",
+            city="Test City",
             is_active=False,
         )
         db_session.add(inactive_customer)

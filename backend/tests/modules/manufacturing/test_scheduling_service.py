@@ -5,7 +5,7 @@ This demonstrates testing patterns for async services with database operations.
 Expand these examples to cover all service methods.
 """
 import pytest
-from datetime import datetime, date, timedelta
+from datetime import UTC, datetime, date, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import NullPool
@@ -24,34 +24,7 @@ from app.modules.manufacturing.application.services.scheduling_service import (
 )
 
 
-# Test database setup
-TEST_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
 
-
-@pytest.fixture
-async def db_session():
-    """Create an async test database session"""
-    engine = create_async_engine(
-        TEST_DATABASE_URL,
-        poolclass=NullPool,
-        echo=False,
-    )
-
-    # Create all tables
-    async with engine.begin() as conn:
-        from app.models.base import Base
-        await conn.run_sync(Base.metadata.create_all)
-
-    # Create session
-    async_session = sessionmaker(
-        engine, class_=AsyncSession, expire_on_commit=False
-    )
-
-    async with async_session() as session:
-        yield session
-
-    # Cleanup
-    await engine.dispose()
 
 
 @pytest.fixture
@@ -105,10 +78,29 @@ async def operation_route(db_session: AsyncSession, work_center: WorkCenter):
 
 
 @pytest.fixture
-async def manufacturing_order(db_session: AsyncSession):
+async def manufacturing_order(db_session: AsyncSession, test_customer, test_products):
     """Create a test manufacturing order"""
+    from app.models.sales import SalesOrder, SalesOrderItem
+
+    so = SalesOrder(
+        customer_id=test_customer.id,
+        total_amount=500.0,
+    )
+    db_session.add(so)
+    await db_session.flush()
+
+    so_item = SalesOrderItem(
+        order_id=so.id,
+        product_id=test_products[0].id,
+        quantity=5,
+        price=100.0,
+    )
+    db_session.add(so_item)
+    await db_session.flush()
+
     mo = ManufacturingOrder(
-        product_id=1,
+        sales_order_item_id=so_item.id,
+        product_id=test_products[0].id,
         quantity=5,
         status=ManufacturingOrderStatusEnum.PENDING,
     )
@@ -188,7 +180,7 @@ class TestSchedulingService:
         service = SchedulingService(db_session)
 
         duration = 60  # 1 hour
-        after_time = datetime.utcnow()
+        after_time = datetime.now(UTC)
 
         slot = await service.find_available_slot(
             work_center.id, duration, after_time
@@ -197,7 +189,7 @@ class TestSchedulingService:
         # Assertions
         assert slot["start_datetime"] >= after_time
         assert slot["end_datetime"] > slot["start_datetime"]
-        
+
         # Duration should match
         duration_delta = slot["end_datetime"] - slot["start_datetime"]
         assert duration_delta.total_seconds() / 60 == duration

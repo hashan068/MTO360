@@ -14,6 +14,7 @@ supplier_quote_status_enum).
 from typing import Sequence, Union
 
 from alembic import op
+from app.config.migrations import skip_incremental_migration
 
 
 revision: str = 'rename_proc_rfq_enums'
@@ -23,6 +24,8 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
+    if skip_incremental_migration(op.get_bind()):
+        return
     op.execute(
         """
         DO $$ BEGIN

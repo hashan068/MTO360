@@ -4,7 +4,7 @@
  */
 import { Card, Table, Tag, Empty, Spin, Progress } from 'antd';
 import { WarningOutlined } from '@ant-design/icons';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType as ColumnsType } from 'antd';
 import type { BottleneckInfo } from '@/types/manufacturing';
 
 interface BottleneckViewProps {
@@ -13,6 +13,7 @@ interface BottleneckViewProps {
 }
 
 export const BottleneckView = ({ data, isLoading }: BottleneckViewProps) => {
+  const safeData = Array.isArray(data) ? data : [];
   if (isLoading) {
     return (
       <Card title="Bottleneck Analysis">
@@ -23,7 +24,7 @@ export const BottleneckView = ({ data, isLoading }: BottleneckViewProps) => {
     );
   }
 
-  if (!data || data.length === 0) {
+  if (safeData.length === 0) {
     return (
       <Card title="Bottleneck Analysis">
         <Empty description="No bottleneck data available" />
@@ -103,7 +104,7 @@ export const BottleneckView = ({ data, isLoading }: BottleneckViewProps) => {
   ];
 
   // Top 3 bottlenecks summary
-  const top3 = data.slice(0, 3);
+  const top3 = safeData.slice(0, 3);
 
   return (
     <Card
@@ -134,7 +135,7 @@ export const BottleneckView = ({ data, isLoading }: BottleneckViewProps) => {
 
       <Table
         columns={columns}
-        dataSource={data || []}
+        dataSource={safeData}
         rowKey="work_center_id"
         pagination={{ pageSize: 10 }}
         size="small"

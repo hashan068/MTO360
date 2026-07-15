@@ -12,7 +12,7 @@ const ReworkQueuePage = () => {
     try {
       await startRework.mutateAsync(id);
       message.success('Rework started');
-    } catch (e) {
+    } catch {
       message.error('Failed to start rework');
     }
   };
@@ -22,7 +22,7 @@ const ReworkQueuePage = () => {
     try {
       await completeRework.mutateAsync({ id, notes: 'Completed via queue' });
       message.success('Rework completed');
-    } catch (e) {
+    } catch {
       message.error('Failed to complete rework');
     }
   };

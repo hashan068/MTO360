@@ -17,6 +17,7 @@ interface PerformanceMetricsProps {
 }
 
 export const PerformanceMetrics = ({ data, isLoading }: PerformanceMetricsProps) => {
+  const safeData = Array.isArray(data) ? data : [];
   if (isLoading) {
     return (
       <Card title="Operation Performance">
@@ -27,7 +28,7 @@ export const PerformanceMetrics = ({ data, isLoading }: PerformanceMetricsProps)
     );
   }
 
-  if (!data || data.length === 0) {
+  if (safeData.length === 0) {
     return (
       <Card title="Operation Performance">
         <Empty description="No performance data available" />
@@ -36,13 +37,17 @@ export const PerformanceMetrics = ({ data, isLoading }: PerformanceMetricsProps)
   }
 
   // Calculate aggregate metrics
-  const totalOperations = data.reduce((sum, op) => sum + op.completed_count, 0);
-  const avgAccuracy = data.reduce((sum, op) => sum + op.accuracy_pct * op.completed_count, 0) / totalOperations;
-  const onTimeRate = (data.reduce((sum, op) => sum + op.on_time_count, 0) / totalOperations) * 100;
-  const lateCount = data.reduce((sum, op) => sum + op.late_count, 0);
+  const totalOperations = safeData.reduce((sum, op) => sum + op.completed_count, 0);
+  const avgAccuracy = totalOperations > 0
+    ? safeData.reduce((sum, op) => sum + op.accuracy_pct * op.completed_count, 0) / totalOperations
+    : 0;
+  const onTimeRate = totalOperations > 0
+    ? (safeData.reduce((sum, op) => sum + op.on_time_count, 0) / totalOperations) * 100
+    : 0;
+  const lateCount = safeData.reduce((sum, op) => sum + op.late_count, 0);
 
   // Top performers and need improvement
-  const sortedByAccuracy = [...data].sort((a, b) => b.accuracy_pct - a.accuracy_pct);
+  const sortedByAccuracy = [...safeData].sort((a, b) => b.accuracy_pct - a.accuracy_pct);
   const topPerformers = sortedByAccuracy.slice(0, 3);
   const needImprovement = sortedByAccuracy.slice(-3).reverse();
 

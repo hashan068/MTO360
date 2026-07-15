@@ -2,7 +2,7 @@
 Quality Hold Repository - Infrastructure Layer
 """
 from typing import Optional, List
-from datetime import datetime
+from datetime import UTC, datetime
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import and_, func
 
@@ -24,7 +24,7 @@ class QualityHoldRepository(QualityHoldRepositoryProtocol):
         
         # Set placed_date if not provided
         if 'placed_date' not in kwargs:
-            kwargs['placed_date'] = datetime.utcnow()
+            kwargs['placed_date'] = datetime.now(UTC)
         
         hold = QualityHold(**kwargs)
         self.db.add(hold)
@@ -140,7 +140,7 @@ class QualityHoldRepository(QualityHoldRepositoryProtocol):
     
     def generate_hold_number(self) -> str:
         """Generate unique quality hold number: QH-YYYYMMDD-XXXX"""
-        today = datetime.utcnow().strftime("%Y%m%d")
+        today = datetime.now(UTC).strftime("%Y%m%d")
         prefix = f"QH-{today}"
         
         # Get the count of holds created today
@@ -160,7 +160,7 @@ class QualityHoldRepository(QualityHoldRepositoryProtocol):
         report = []
         for hold in all_holds:
             if hold.status == HoldStatusEnum.ACTIVE:
-                duration_days = (datetime.utcnow() - hold.placed_date).days
+                duration_days = (datetime.now(UTC) - hold.placed_date).days
             else:
                 if hold.released_date:
                     duration_days = (hold.released_date - hold.placed_date).days

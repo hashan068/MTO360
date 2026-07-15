@@ -2,7 +2,7 @@
 Material Availability Service - Check component availability for production
 """
 from typing import List, Dict, Optional
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_
 
@@ -171,7 +171,7 @@ class MaterialAvailabilityService:
         
         if availability["all_available"]:
             # Materials already available
-            return datetime.utcnow()
+            return datetime.now(UTC)
         
         # For missing components, estimate based on standard lead times
         # This is simplified - real implementation would check purchase orders
@@ -188,7 +188,7 @@ class MaterialAvailabilityService:
                 max_lead_time_days = max(max_lead_time_days, component.lead_time_days)
         
         if max_lead_time_days > 0:
-            return datetime.utcnow() + timedelta(days=max_lead_time_days)
+            return datetime.now(UTC) + timedelta(days=max_lead_time_days)
         
         # Unknown - return None
         return None
@@ -237,7 +237,7 @@ class MaterialAvailabilityService:
             return {
                 "can_schedule": True,
                 "availability": availability,
-                "estimated_ready_date": datetime.utcnow(),
+                "estimated_ready_date": datetime.now(UTC),
                 "blocking_reason": None
             }
         else:
