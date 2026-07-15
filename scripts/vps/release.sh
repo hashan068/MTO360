@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+umask 077
 
 SHA="${1:?git SHA is required}"
 ARCHIVE="${2:?archive path is required}"
@@ -52,9 +53,13 @@ if docker compose --env-file "$ENV_FILE" -f docker-compose.prod.yml exec -T post
   pg_isready -U "$(sed -n 's/^POSTGRES_USER=//p' "$ENV_FILE")" \
   -d "$(sed -n 's/^POSTGRES_DB=//p' "$ENV_FILE")" >/dev/null 2>&1; then
   stamp=$(date -u +%Y%m%dT%H%M%SZ)
+  backup_file="$ROOT/backups/daily/pre-release-$stamp.dump"
   docker compose --env-file "$ENV_FILE" -f docker-compose.prod.yml exec -T postgres \
     pg_dump -Fc -U "$(sed -n 's/^POSTGRES_USER=//p' "$ENV_FILE")" "$(sed -n 's/^POSTGRES_DB=//p' "$ENV_FILE")" \
-    > "$ROOT/backups/daily/pre-release-$stamp.dump"
+    > "$backup_file"
+  chmod 600 "$backup_file"
+  docker compose --env-file "$ENV_FILE" -f docker-compose.prod.yml exec -T postgres \
+    pg_restore -l < "$backup_file" >/dev/null
 fi
 
 docker compose --env-file "$ENV_FILE" -f docker-compose.prod.yml build --pull backend frontend
