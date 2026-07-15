@@ -2,7 +2,7 @@
 
 This runbook is the source of truth for releasing, operating, restoring and demonstrating MTO360. Run VPS commands as root unless noted.
 
-> Current release status (2026-07-15): the production host still runs the incident-hotfix baseline. The Ant Design 6 ERP cutover is under development on `codex/ant-erp-major` and must not be deployed until every unchecked cutover gate in `task.md` passes. Sections 7 and 8 are historical evidence, not evidence for the Ant ERP release.
+> Current release status (2026-07-15): private pre-production runs the Ant Design 6 foundation from `codex/ant-erp-major`; it is not a production cutover or acceptance of the unchecked full-suite gates in `task.md`. Sections 7 and 8 are historical evidence.
 
 ## 1. One-time private production setup
 
@@ -177,13 +177,14 @@ Local container rehearsal evidence: Keycloak 26.7.0 and its PostgreSQL 17 databa
 
 This is a pre-production deployment, not acceptance of the unfinished full-suite ERP scope in `task.md`.
 
-- Active release: `25fdd8e6647a` at `/opt/mto360/releases/25fdd8e6647a`; prior release `a9f32d57c961` and the original `/root/mto360` tree are retained for application rollback.
+- Active release: `a1008f04ba1f` at `/opt/mto360/releases/a1008f04ba1f`; prior releases `25fdd8e6647a`, `a9f32d57c961` and the original `/root/mto360` tree are retained for application rollback.
 - Configuration: `/etc/mto360/.env`, owner `root:root`, mode `600`. Secrets were generated on the VPS and were never packaged or printed.
 - Access: only `127.0.0.1:8080` is listening. Use `ssh -L 8080:127.0.0.1:8080 contabo`, then open `http://localhost:8080`. Tailscale remains `NeedsLogin`; after owner authorization, replace this temporary origin with the private `https://*.ts.net` origin and restore `APP_MODE=production`/`COOKIE_SECURE=true`.
-- Bootstrap identity: retrieve the one-time `mto360-owner` credentials with `ssh contabo 'cat /etc/mto360/bootstrap-owner.txt'`. The Keycloak account belongs to `Administrators` and must change its password at first login.
+- Bootstrap identity: retrieve the one-time `mto360-owner` credentials with `ssh contabo 'cat /etc/mto360/bootstrap-owner.txt'`. This is a Keycloak account: select **Sign in with Keycloak organization account**, enter the temporary credentials on the Keycloak page, and complete the required password change. Never enter this account in the lower emergency-local-account form, which authenticates a separate MTO360 database identity.
 - Backup: `/opt/mto360/backups/daily/pre-release-20260715T140459Z.dump`, PostgreSQL custom format, 183,723 bytes, SHA-256 `057aa01b1fae63adecc7c9b95b02c85a25c33ebdb7f985cb9ca6ae671b1d59e5`, mode `600`.
 - Restore and migration rehearsal: the backup restored into a clean PostgreSQL 13 container. Upgrading its `rename_proc_rfq_enums` schema to `identity_attachments` retained the identical pre-existing table row-count SHA-256 `8eec2c652246ad41f1e5d7a52cb838c23fd7348cc990d0b3a56aed96b4e688e1`, reached 72 tables and 149 foreign keys, installed five physical immutable triggers/ten trigger-event rows, and rejected direct audit mutation.
 - Live acceptance: all seven Compose services are healthy; `/healthz` and `/health/ready` return 200; Keycloak discovery reports `http://localhost:8080/auth/realms/mto360`; `/docs`, `/redoc`, `/openapi.json`, and missing asset chunks return 404; the live database reports `identity_attachments`, 72 tables, 149 foreign keys and ten immutable-trigger event rows.
 - External scan from the release workstation: TCP 80, 8080, 38100 and 28472 are unreachable at `109.199.121.233`. PostgreSQL, FastAPI, Keycloak, Keycloak PostgreSQL and MinIO have no host-published ports.
 - Verification before cutover: 66 backend tests, 42 frontend tests, one 15-revision Alembic head, the real PostgreSQL rehearsal, generated-contract drift, lint, strict TypeScript, the 199.85 KiB initial-shell budget, and 20 active Playwright cases passed. Four non-canonical visual cases remain intentionally skipped.
 - Startup log note: Keycloak performs a handled `aurora_version()` compatibility probe against PostgreSQL. The initial release script also called `pg_isready` without `-d`, producing one harmless missing-database FATAL; the script now supplies the configured database explicitly.
+- Authentication UI incident: the bootstrap credentials were initially submitted through the local break-glass form and correctly rejected because no local account existed. The Keycloak user was independently verified as enabled, assigned to `Administrators`, holding one credential and requiring `UPDATE_PASSWORD`. Release `a1008f04ba1f` labels both providers explicitly and explains that `mto360-owner` uses Keycloak. All 42 frontend tests, the accessibility gate, lint, strict TypeScript and the production build passed; the live `LoginPage-Bm-Ny4Hl.js` chunk contains the corrected instruction. Post-release readiness reported database and object storage reachable, missing chunks and docs returned 404, and external TCP 80, 8080, 38100 and 28472 remained unreachable.

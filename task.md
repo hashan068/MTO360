@@ -11,7 +11,7 @@ This checklist is the authoritative delivery status for the coordinated Ant Desi
 - [x] Restore zero-warning ESLint 9, strict TypeScript, Vitest, accessibility and production-build commands.
 - [x] Verify 66 backend tests, 42 frontend tests, ESLint, TypeScript, deterministic OpenAPI drift detection and the budget-enforced Vite production build locally.
 - [x] Keep Nginx `index.html` uncached and return 404—not SPA HTML—for missing hashed assets.
-- [x] Record and deploy the immutable pre-production Git revision `25fdd8e6647a`; preserve `a9f32d57c961` and the legacy `/root/mto360` release as rollback targets.
+- [x] Record and deploy immutable private pre-production revisions through `a1008f04ba1f`; preserve `25fdd8e6647a`, `a9f32d57c961` and the legacy `/root/mto360` release as rollback targets.
 - [x] Remove 179 tracked caches/local-database artifacts from the Git index without deleting the user's local copies; ignore and export-ignore them, and make deployment fail closed if any return.
 
 ## Gate 2 — Requirements and repository governance
@@ -46,6 +46,7 @@ This checklist is the authoritative delivery status for the coordinated Ant Desi
 - [x] Replace the fake compatibility implementation with real Ant Design 6 components and icons, then remove the pass-through Ant compatibility barrels in favor of direct package imports.
 - [x] Add `ConfigProvider` semantic tokens, light/dark/system themes and compact/comfortable density preferences.
 - [x] Rebuild login, application shell, header, responsive navigation and account controls with Ant components and CSS Modules.
+- [x] Make the Keycloak organization login and separate local break-glass login unmistakable; cover the distinction with an accessibility test and verify the corrected login chunk live.
 - [x] Keep TanStack Query for server state, Zod for validation and Zustand for durable UI preferences.
 - [x] Add Zod-to-Ant and backend-problem-to-Ant nested field error adapters.
 - [x] Fix Ant 6 `Steps` API usage and responsive-test browser observers.
