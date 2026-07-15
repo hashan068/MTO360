@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   login: vi.fn(), register: vi.fn(), createDemoSession: vi.fn(), fetchCurrentUser: vi.fn(), logout: vi.fn(),
   clearAuthTokens: vi.fn(), refreshAccessToken: vi.fn(), setAuthTokens: vi.fn(),
-  initializeOidc: vi.fn(), loginWithOidc: vi.fn(), logoutFromOidc: vi.fn(), hasOidcSession: vi.fn(),
+  initializeOidc: vi.fn(), isOidcConfigured: vi.fn(), loginWithOidc: vi.fn(), logoutFromOidc: vi.fn(), hasOidcSession: vi.fn(),
 }));
 vi.mock('@/features/auth/api', () => ({
   login: mocks.login, register: mocks.register, createDemoSession: mocks.createDemoSession,
@@ -15,6 +15,7 @@ vi.mock('@/shared/api/client', () => ({
 }));
 vi.mock('@/features/auth/oidc', () => ({
   initializeOidc: mocks.initializeOidc,
+  isOidcConfigured: mocks.isOidcConfigured,
   loginWithOidc: mocks.loginWithOidc,
   logoutFromOidc: mocks.logoutFromOidc,
   hasOidcSession: mocks.hasOidcSession,
@@ -30,6 +31,7 @@ describe('in-memory authentication state', () => {
     vi.clearAllMocks();
     localStorage.clear();
     mocks.initializeOidc.mockResolvedValue({ enabled: false, authenticated: false, token: null });
+    mocks.isOidcConfigured.mockReturnValue(false);
     mocks.hasOidcSession.mockReturnValue(false);
     useAuthStore.setState({ user: null, accessToken: null, isAuthenticating: false, isInitialized: false, oidcEnabled: false, error: null });
   });
@@ -55,6 +57,24 @@ describe('in-memory authentication state', () => {
     expect(mocks.refreshAccessToken).not.toHaveBeenCalled();
     expect(mocks.setAuthTokens).toHaveBeenCalledWith('oidc-token');
     expect(useAuthStore.getState()).toMatchObject({ accessToken: 'oidc-token', user, oidcEnabled: true });
+  });
+
+  it('preserves organization sign-in when backend provisioning rejects an OIDC token', async () => {
+    mocks.initializeOidc.mockResolvedValueOnce({ enabled: true, authenticated: true, token: 'oidc-token' });
+    mocks.isOidcConfigured.mockReturnValueOnce(true);
+    const response = { data: { detail: 'External token has no subject' }, status: 401, statusText: 'Unauthorized', headers: {}, config: { headers: {} } };
+    mocks.fetchCurrentUser.mockRejectedValueOnce(new AxiosError('denied', '401', undefined, undefined, response as any));
+
+    await useAuthStore.getState().initialize();
+
+    expect(mocks.clearAuthTokens).toHaveBeenCalled();
+    expect(useAuthStore.getState()).toMatchObject({
+      accessToken: null,
+      user: null,
+      oidcEnabled: true,
+      error: 'External token has no subject',
+      isInitialized: true,
+    });
   });
 
   it('starts organization sign-in through the OIDC adapter', async () => {

@@ -56,7 +56,7 @@
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "${MTO360_APP_ORIGIN}/*"
       },
-      "defaultClientScopes": ["web-origins", "acr", "profile", "roles", "email"],
+      "defaultClientScopes": ["basic", "web-origins", "acr", "profile", "roles", "email"],
       "protocolMappers": [
         {
           "name": "mto360-api-audience",

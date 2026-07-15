@@ -31,6 +31,7 @@ vi.mock('@/shared/api/client', () => ({
 
 import {
   initializeOidc,
+  isOidcConfigured,
   loginWithOidc,
   refreshOidcAccessToken,
   resetOidcForTests,
@@ -81,5 +82,15 @@ describe('Keycloak OIDC adapter', () => {
     mocks.keycloak.updateToken.mockResolvedValueOnce(true);
     await expect(refreshOidcAccessToken()).resolves.toBe('refreshed-token');
     expect(mocks.keycloak.updateToken).toHaveBeenCalledWith(30);
+  });
+
+  it('retains configured provider state and permits retry after initialization failure', async () => {
+    mocks.keycloak.init.mockRejectedValueOnce(new Error('callback failed'));
+    await expect(initializeOidc()).rejects.toThrow('callback failed');
+    expect(isOidcConfigured()).toBe(true);
+
+    mocks.keycloak.init.mockResolvedValueOnce(false);
+    await expect(initializeOidc()).resolves.toMatchObject({ enabled: true, authenticated: false });
+    expect(mocks.constructor).toHaveBeenCalledTimes(2);
   });
 });

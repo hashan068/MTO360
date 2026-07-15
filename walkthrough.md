@@ -41,10 +41,11 @@ The command runs backend tests, frontend lint/typecheck/tests/build, creates a G
 2. creates a pre-release custom-format database dump;
 3. builds SHA-tagged images;
 4. runs `alembic upgrade head` exactly once;
-5. starts health-checked services without `docker compose down`;
-6. smoke-tests liveness and database readiness;
-7. switches `/opt/mto360/current` only after success;
-8. restores the prior release automatically if any step fails.
+5. idempotently reconciles the canonical permission/role catalog without creating users;
+6. starts health-checked services without `docker compose down`;
+7. smoke-tests liveness and database readiness;
+8. switches `/opt/mto360/current` only after success;
+9. restores the prior release automatically if any step fails.
 
 Inspect with `docker compose --env-file /etc/mto360/.env -f /opt/mto360/current/docker-compose.prod.yml ps` and `docker compose ... logs --since 10m`.
 

@@ -59,6 +59,7 @@ fi
 
 docker compose --env-file "$ENV_FILE" -f docker-compose.prod.yml build --pull backend frontend
 docker compose --env-file "$ENV_FILE" -f docker-compose.prod.yml run --rm backend alembic upgrade head
+docker compose --env-file "$ENV_FILE" -f docker-compose.prod.yml run --rm backend python -m app.scripts.seed_auth_catalog
 docker compose --env-file "$ENV_FILE" -f docker-compose.prod.yml up -d --remove-orphans
 
 for _ in $(seq 1 30); do

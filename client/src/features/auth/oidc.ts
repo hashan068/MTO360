@@ -16,6 +16,7 @@ export interface OidcInitialization {
 
 let keycloak: Keycloak | null = null;
 let initialization: Promise<OidcInitialization> | null = null;
+let configured = false;
 
 async function loadConfig(): Promise<AuthConfig> {
   const baseUrl = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
@@ -42,6 +43,7 @@ export function initializeOidc(): Promise<OidcInitialization> {
   if (!initialization) {
     initialization = (async () => {
       const config = await loadConfig();
+      configured = config.oidc_enabled;
       if (!config.oidc_enabled) return { enabled: false, authenticated: false, token: null };
       if (!config.oidc_url || !config.oidc_realm || !config.oidc_client_id) {
         throw new Error('External authentication is enabled but incomplete.');
@@ -60,8 +62,15 @@ export function initializeOidc(): Promise<OidcInitialization> {
       });
       return { enabled: true, authenticated, token: keycloak.token ?? null };
     })();
+    void initialization.catch(() => {
+      initialization = null;
+    });
   }
   return initialization;
+}
+
+export function isOidcConfigured(): boolean {
+  return configured;
 }
 
 export async function loginWithOidc(returnPath = '/dashboard'): Promise<void> {
@@ -83,5 +92,6 @@ export async function logoutFromOidc(): Promise<void> {
 export function resetOidcForTests(): void {
   keycloak = null;
   initialization = null;
+  configured = false;
   setExternalTokenRefresher(null);
 }

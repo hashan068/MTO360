@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { AuthenticatedUser, createDemoSession, DemoPersona, fetchCurrentUser, login, logout, register } from '@/features/auth/api';
 import { clearAuthTokens, refreshAccessToken, setAuthTokens } from '@/shared/api/client';
-import { hasOidcSession, initializeOidc, loginWithOidc, logoutFromOidc } from '@/features/auth/oidc';
+import { hasOidcSession, initializeOidc, isOidcConfigured, loginWithOidc, logoutFromOidc } from '@/features/auth/oidc';
 
 interface AuthState {
   user: AuthenticatedUser | null;
@@ -46,9 +46,16 @@ export const useAuthStore = create<AuthState>()(
           if (access) setAuthTokens(access);
           const user = access ? await fetchCurrentUser() : null;
           set({ accessToken: access, user, oidcEnabled: oidc.enabled, isAuthenticating: false, isInitialized: true });
-        } catch {
+        } catch (error) {
           clearAuthTokens();
-          set({ accessToken: null, user: null, isAuthenticating: false, isInitialized: true });
+          set({
+            accessToken: null,
+            user: null,
+            oidcEnabled: isOidcConfigured(),
+            error: authError(error, 'Unable to establish your session. Please sign in again.'),
+            isAuthenticating: false,
+            isInitialized: true,
+          });
         }
       },
       signIn: async (username, password) => {

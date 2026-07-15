@@ -8,9 +8,8 @@ from sqlalchemy.orm import selectinload
 
 from app.config.settings import settings
 from app.middleware.auth import get_password_hash
-from app.models.permissions import Permission, Role
 from app.models.user import User
-from app.seeds.auth_catalog import PERMISSIONS, ROLES, permission_matches
+from app.seeds.auth_seed import seed_auth_catalog
 
 
 DEMO_USERS = [
@@ -29,38 +28,7 @@ DEMO_USERS = [
 
 
 async def seed(session: AsyncSession, refs: dict) -> dict:
-    existing_permissions = {
-        permission.code: permission
-        for permission in (await session.execute(select(Permission))).scalars().all()
-    }
-    permissions: dict[str, Permission] = {}
-    for module, code, name in PERMISSIONS:
-        permission = existing_permissions.get(code)
-        if permission is None:
-            permission = Permission(module=module, code=code, name=name)
-            session.add(permission)
-        else:
-            permission.module = module
-            permission.name = name
-        permissions[code] = permission
-    await session.flush()
-
-    existing_roles = {
-        role.name: role
-        for role in (
-            await session.execute(select(Role).options(selectinload(Role.permissions)))
-        ).scalars().unique().all()
-    }
-    roles: dict[str, Role] = {}
-    for key, (name, description, patterns) in ROLES.items():
-        role = existing_roles.get(name)
-        if role is None:
-            role = Role(name=name, description=description)
-            session.add(role)
-        role.description = description
-        role.permissions = [permission for code, permission in permissions.items() if permission_matches(code, patterns)]
-        roles[key] = role
-    await session.flush()
+    permissions, roles = await seed_auth_catalog(session)
 
     users: dict[str, User] = {}
     if settings.is_production:
