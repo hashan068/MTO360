@@ -11,7 +11,7 @@ This checklist is the authoritative delivery status for the coordinated Ant Desi
 - [x] Restore zero-warning ESLint 9, strict TypeScript, Vitest, accessibility and production-build commands.
 - [x] Verify 66 backend tests, 42 frontend tests, ESLint, TypeScript, deterministic OpenAPI drift detection and the budget-enforced Vite production build locally.
 - [x] Keep Nginx `index.html` uncached and return 404—not SPA HTML—for missing hashed assets.
-- [ ] Record the exact currently deployed Git revision and reconcile it with this dirty local baseline before cutover.
+- [x] Record and deploy the immutable pre-production Git revision `25fdd8e6647a`; preserve `a9f32d57c961` and the legacy `/root/mto360` release as rollback targets.
 - [x] Remove 179 tracked caches/local-database artifacts from the Git index without deleting the user's local copies; ignore and export-ignore them, and make deployment fail closed if any return.
 
 ## Gate 2 — Requirements and repository governance
@@ -37,7 +37,7 @@ This checklist is the authoritative delivery status for the coordinated Ant Desi
 - [x] Add and verify an explicit `enterprise_foundation` Alembic revision; one migration head is present.
 - [x] Add finance and idempotency service tests.
 - [x] Remove the legacy runtime `create_all + stamp` bridge; install a frozen, hash-checked 132-statement PostgreSQL baseline from the first Alembic revision.
-- [ ] Rehearse production-clone, seeded-demo and PITR/rollback migrations and reconcile counts, balances and links. (Empty PostgreSQL 13 is proven at `identity_attachments`, 72 tables, 149 foreign keys and active immutability guards.)
+- [ ] Rehearse production-clone, seeded-demo and PITR/rollback migrations and reconcile counts, balances and links. (Empty PostgreSQL 13 and the deployed 48-table snapshot upgrade are proven at `identity_attachments`, 72 tables, 149 foreign keys and active immutability guards; seeded-demo and PITR remain.)
 - [x] Implement private S3-compatible document upload/list/download/archive contracts with content validation, SHA-256 evidence, entity permission checks, audit/outbox records and MinIO readiness.
 - [ ] Complete approval execution, governed reporting datasets, webhook delivery, scheduled jobs and integration credential references end to end.
 
@@ -96,6 +96,6 @@ This checklist is the authoritative delivery status for the coordinated Ant Desi
 - [x] OpenAPI-generated TypeScript contracts are current and deterministically drift-gated.
 - [ ] Core journeys pass every persona, viewport, theme, keyboard and WCAG 2.2 AA gate. (Five persona launch contracts and the sales lifecycle pass at all target viewports; full-suite workflows do not exist yet.)
 - [ ] Authentication produces no retry storms or unauthorized background queries.
-- [ ] Migration from the current production schema and restoration from backup are proven.
+- [x] Migration from the deployed `rename_proc_rfq_enums` schema and restoration from the verified custom-format backup are proven with identical pre-existing table row-count hashes.
 - [ ] A recent production clone passes cutover reconciliation and rollback rehearsal.
 - [ ] Only then perform the single production cutover and update `walkthrough.md` with immutable release evidence.

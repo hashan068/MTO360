@@ -48,7 +48,9 @@ BIND_PORT=${BIND_PORT:-8080}
 docker compose --env-file "$ENV_FILE" -f docker-compose.prod.yml config --quiet
 docker compose --env-file "$ENV_FILE" -f docker-compose.prod.yml up -d postgres
 
-if docker compose --env-file "$ENV_FILE" -f docker-compose.prod.yml exec -T postgres pg_isready -U "$(sed -n 's/^POSTGRES_USER=//p' "$ENV_FILE")" >/dev/null 2>&1; then
+if docker compose --env-file "$ENV_FILE" -f docker-compose.prod.yml exec -T postgres \
+  pg_isready -U "$(sed -n 's/^POSTGRES_USER=//p' "$ENV_FILE")" \
+  -d "$(sed -n 's/^POSTGRES_DB=//p' "$ENV_FILE")" >/dev/null 2>&1; then
   stamp=$(date -u +%Y%m%dT%H%M%SZ)
   docker compose --env-file "$ENV_FILE" -f docker-compose.prod.yml exec -T postgres \
     pg_dump -Fc -U "$(sed -n 's/^POSTGRES_USER=//p' "$ENV_FILE")" "$(sed -n 's/^POSTGRES_DB=//p' "$ENV_FILE")" \
