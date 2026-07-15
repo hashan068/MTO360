@@ -10,7 +10,7 @@ import {
 import { useEffect } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
-import { App, Button, Card, Divider, Form, Input, Typography } from 'antd';
+import { Alert, App, Button, Card, Divider, Form, Input, Typography } from 'antd';
 import type { FormInstance } from 'antd';
 import { DemoPersona } from '@/features/auth/api';
 import { useAuthStore } from '@/features/auth/store/authStore';
@@ -115,9 +115,16 @@ export default function LoginPage() {
                   disabled={isAuthenticating}
                   onClick={() => void signInWithOrganization(fromPath)}
                 >
-                  Continue with organization account
+                  Sign in with Keycloak organization account
                 </Button>
-                <Divider plain>Break-glass local administrator</Divider>
+                <Alert
+                  type="info"
+                  showIcon
+                  title="Using mto360-owner? Sign in with Keycloak above."
+                  description="The emergency form below accepts a separate local break-glass account; Keycloak credentials will not work there."
+                  className={styles.authHint}
+                />
+                <Divider plain>Emergency local account — different credentials</Divider>
               </>
             ) : null}
 

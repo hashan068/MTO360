@@ -21,6 +21,7 @@
 .mobileBrand small { color: var(--mto-color-text-secondary); }
 .mobileBrand .brandIcon { color: #fff; background: var(--mto-color-primary); }
 .card { padding: 12px; box-shadow: 0 16px 48px rgba(15, 35, 55, .08); }
+.authHint { margin-top: 14px; }
 .error { margin-bottom: 16px; padding: 10px 12px; color: var(--mto-color-error); border: 1px solid var(--mto-color-error-border); border-radius: 8px; background: var(--mto-color-error-bg); }
 .personas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .persona { height: auto; min-height: 58px; justify-content: flex-start; text-align: left; white-space: normal; }
