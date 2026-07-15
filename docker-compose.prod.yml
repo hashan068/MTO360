@@ -116,7 +116,7 @@ services:
       DEBUG: "false"
       ENABLE_DOCS: "false"
       ENABLE_REGISTRATION: "false"
-      COOKIE_SECURE: "true"
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
       TIMEZONE: ${TIMEZONE:-UTC}
       OIDC_ENABLED: "true"
       OIDC_PUBLIC_URL: ${APP_ORIGIN:?APP_ORIGIN is required}/auth
@@ -160,7 +160,7 @@ services:
       DEBUG: "false"
       ENABLE_DOCS: "false"
       ENABLE_REGISTRATION: "false"
-      COOKIE_SECURE: "true"
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
       TIMEZONE: ${TIMEZONE:-UTC}
       OIDC_ENABLED: "true"
       OIDC_PUBLIC_URL: ${APP_ORIGIN:?APP_ORIGIN is required}/auth
