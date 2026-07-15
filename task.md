@@ -9,9 +9,9 @@ This checklist is the authoritative delivery status for the coordinated Ant Desi
 - [x] Preserve the existing dirty worktree and create the recoverable `codex/ant-erp-major` branch without resetting user changes.
 - [x] Pin `antd@6.5.1` and `@ant-design/icons@6.3.2`.
 - [x] Restore zero-warning ESLint 9, strict TypeScript, Vitest, accessibility and production-build commands.
-- [x] Verify 66 backend tests, 42 frontend tests, ESLint, TypeScript, deterministic OpenAPI drift detection and the budget-enforced Vite production build locally.
+- [x] Verify 68 backend tests, 44 frontend tests, ESLint, TypeScript, deterministic OpenAPI drift detection and the budget-enforced Vite production build locally.
 - [x] Keep Nginx `index.html` uncached and return 404—not SPA HTML—for missing hashed assets.
-- [x] Record and deploy immutable private pre-production revisions through `a1008f04ba1f`; preserve `25fdd8e6647a`, `a9f32d57c961` and the legacy `/root/mto360` release as rollback targets.
+- [x] Record and deploy immutable private pre-production revisions through `d5cded49f9e6`; preserve `0c0823cb16b8`, `a1008f04ba1f`, `25fdd8e6647a` and the legacy `/root/mto360` release as rollback targets.
 - [x] Remove 179 tracked caches/local-database artifacts from the Git index without deleting the user's local copies; ignore and export-ignore them, and make deployment fail closed if any return.
 
 ## Gate 2 — Requirements and repository governance
@@ -84,6 +84,7 @@ This checklist is the authoritative delivery status for the coordinated Ant Desi
 - [x] Retain private HTTPS/Tailscale, exact-origin CORS, security headers, request IDs, readiness/liveness, log rotation, versioned releases, rollback and backup scripts.
 - [x] Retain isolated deterministic demo mode and five constrained personas.
 - [x] Add Keycloak OIDC authorization-code/S256 PKCE, issuer/audience/signature verification, allowlisted group mapping, audited provisioning and tested local break-glass administration.
+- [x] Complete live owner provisioning: require Keycloak 26's `basic` subject scope, reconcile the canonical authorization catalog during every release, retain the OIDC login after callback failures, rotate the exposed bootstrap credential and prove `/api/auth/me` returns `Administrator` with all 69 permissions.
 - [x] Rehearse the private Keycloak 26.7.0/PostgreSQL 17/MinIO stack in Docker: prove realm import, exact origins, PKCE-only public client, group/audience mappers, service readiness and zero host-published infrastructure ports.
 - [ ] Add the restricted offline-command store, conflict UI and service-worker/PWA test suite.
 - [ ] Add metrics, traces, alert rules and measured growing-SME load tests.
